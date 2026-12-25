@@ -1,4 +1,4 @@
-# Nomenclature de Black-Lab Windows CleanUp
+# Nomenclature de Black-Lab M.U.T.E.
 
 Le code ne contient pas de commentaires explicatifs : chaque élément important porte un code de référence
 (`// [MIX-12]` en Rust et en JavaScript, `/* [STY-03] */` en CSS, `<!-- [HTM-02] -->` en HTML).
@@ -22,12 +22,12 @@ ne pas le modifier à la main.
 
 | Préfixe | Périmètre | Codes |
 |---|---|---|
-| [`CAT`](#cat) | Catalogue de réglages (cleanup-core) | 11 |
-| [`ERR`](#err) | Erreurs (cleanup-core) | 3 |
-| [`BKD`](#bkd) | Accès au système : contrat du backend (cleanup-core) | 3 |
-| [`ENG`](#eng) | Moteur : aperçu, application, état, annulation (cleanup-core) | 14 |
-| [`SIM`](#sim) | Backend de simulation (cleanup-core) | 4 |
-| [`SVC`](#svc) | Service applicatif (cleanup-core) | 2 |
+| [`CAT`](#cat) | Catalogue de réglages (mute-core) | 11 |
+| [`ERR`](#err) | Erreurs (mute-core) | 3 |
+| [`BKD`](#bkd) | Accès au système : contrat du backend (mute-core) | 3 |
+| [`ENG`](#eng) | Moteur : aperçu, application, état, annulation (mute-core) | 14 |
+| [`SIM`](#sim) | Backend de simulation (mute-core) | 4 |
+| [`SVC`](#svc) | Service applicatif (mute-core) | 2 |
 | [`APP`](#app) | Démarrage de l’application et commandes Tauri | 9 |
 | [`HTM`](#htm) | Interface : structure de la page | 1 |
 | [`UI`](#ui) | Interface : module JavaScript | 9 |
@@ -35,13 +35,13 @@ ne pas le modifier à la main.
 
 ## CAT
 
-Catalogue de réglages (cleanup-core)
+Catalogue de réglages (mute-core)
 
 ### [CAT-01] Ruche du registre
 
 Ruche du registre ciblée : HKCU (utilisateur) ou HKLM (machine).
 
-`crates/cleanup-core/src/catalog.rs` ligne 7
+`crates/mute-core/src/catalog.rs` ligne 7
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -56,7 +56,7 @@ pub enum Hive {
 
 Valeur de registre : entier 32 bits ou texte.
 
-`crates/cleanup-core/src/catalog.rs` ligne 24
+`crates/mute-core/src/catalog.rs` ligne 24
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -71,7 +71,7 @@ pub enum RegValue {
 
 Profil d’usage qui présélectionne des réglages : poste personnel ou poste de travail.
 
-`crates/cleanup-core/src/catalog.rs` ligne 41
+`crates/mute-core/src/catalog.rs` ligne 41
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -86,7 +86,7 @@ pub enum Profile {
 
 Niveau de risque affiché pour un réglage : faible, moyen ou élevé.
 
-`crates/cleanup-core/src/catalog.rs` ligne 49
+`crates/mute-core/src/catalog.rs` ligne 49
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -102,7 +102,7 @@ pub enum Risk {
 
 Opération élémentaire d’un réglage : registre, suppression de valeur, applications, services, fonctionnalité, désinstallation, nettoyage, point de restauration.
 
-`crates/cleanup-core/src/catalog.rs` ligne 58
+`crates/mute-core/src/catalog.rs` ligne 58
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -124,7 +124,7 @@ pub enum Action {
 
 Réversibilité d’un réglage : totale, partielle, nulle ou sans objet.
 
-`crates/cleanup-core/src/catalog.rs` ligne 93
+`crates/mute-core/src/catalog.rs` ligne 93
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -141,7 +141,7 @@ pub enum Reversibility {
 
 Réglage du catalogue : identifiant, titre, description, catégorie, risque, profils présélectionnés et actions.
 
-`crates/cleanup-core/src/catalog.rs` ligne 103
+`crates/mute-core/src/catalog.rs` ligne 103
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,7 +162,7 @@ pub struct Tweak {
 
 Catalogue de réglages chargé depuis un fichier JSON puis validé.
 
-`crates/cleanup-core/src/catalog.rs` ligne 150
+`crates/mute-core/src/catalog.rs` ligne 150
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -175,7 +175,7 @@ pub struct Catalog {
 
 Valide le catalogue : non vide, identifiants uniques, chaque réglage et chaque action valides.
 
-`crates/cleanup-core/src/catalog.rs` ligne 171
+`crates/mute-core/src/catalog.rs` ligne 171
 
 ```rust
 pub fn validate(&self) -> Result<(), CatalogError> {
@@ -197,7 +197,7 @@ pub fn validate(&self) -> Result<(), CatalogError> {
 
 Valide un identifiant de réglage : minuscules, chiffres et tirets, 1 à 48 caractères.
 
-`crates/cleanup-core/src/catalog.rs` ligne 194
+`crates/mute-core/src/catalog.rs` ligne 194
 
 ```rust
 pub fn is_valid_id(id: &str) -> bool {
@@ -213,7 +213,7 @@ pub fn is_valid_id(id: &str) -> bool {
 
 Autorise uniquement les chemins commençant par une variable d’environnement, sans « .. » ni segment vide ; %TEMP% et %TMP% seuls sont admis sans sous-dossier.
 
-`crates/cleanup-core/src/catalog.rs` ligne 244
+`crates/mute-core/src/catalog.rs` ligne 244
 
 ```rust
 pub fn is_safe_clean_path(path: &str) -> bool {
@@ -234,13 +234,13 @@ pub fn is_safe_clean_path(path: &str) -> bool {
 
 ## ERR
 
-Erreurs (cleanup-core)
+Erreurs (mute-core)
 
 ### [ERR-01] Erreurs de catalogue
 
 Erreurs de lecture et de validation du catalogue.
 
-`crates/cleanup-core/src/error.rs` ligne 3
+`crates/mute-core/src/error.rs` ligne 3
 
 ```rust
 #[derive(Debug, Error)]
@@ -260,7 +260,7 @@ pub enum CatalogError {
 
 Erreur remontée par l’accès au système (registre, services, applications…).
 
-`crates/cleanup-core/src/error.rs` ligne 16
+`crates/mute-core/src/error.rs` ligne 16
 
 ```rust
 #[derive(Debug, Error)]
@@ -272,7 +272,7 @@ pub struct BackendError(pub String);
 
 Erreurs du moteur : réglage inconnu ou sélection vide.
 
-`crates/cleanup-core/src/error.rs` ligne 21
+`crates/mute-core/src/error.rs` ligne 21
 
 ```rust
 #[derive(Debug, Error)]
@@ -287,13 +287,13 @@ pub enum EngineError {
 
 ## BKD
 
-Accès au système : contrat du backend (cleanup-core)
+Accès au système : contrat du backend (mute-core)
 
 ### [BKD-01] Démarrage d’un service
 
 Mode de démarrage d’un service : automatique, manuel ou désactivé.
 
-`crates/cleanup-core/src/backend.rs` ligne 6
+`crates/mute-core/src/backend.rs` ligne 6
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -309,7 +309,7 @@ pub enum ServiceStart {
 
 Contexte du poste : droits administrateur, jonction à un domaine, édition de Windows.
 
-`crates/cleanup-core/src/backend.rs` ligne 15
+`crates/mute-core/src/backend.rs` ligne 15
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -325,7 +325,7 @@ pub struct Context {
 
 Contrat entre le moteur et le système : lecture et écriture du registre, applications, services, fonctionnalités, désinstallation, nettoyage, point de restauration.
 
-`crates/cleanup-core/src/backend.rs` ligne 24
+`crates/mute-core/src/backend.rs` ligne 24
 
 ```rust
 pub trait Backend {
@@ -346,13 +346,13 @@ pub trait Backend {
 
 ## ENG
 
-Moteur : aperçu, application, état, annulation (cleanup-core)
+Moteur : aperçu, application, état, annulation (mute-core)
 
 ### [ENG-01] Mode d’exécution
 
 Mode d’exécution : aperçu (aucune écriture) ou application.
 
-`crates/cleanup-core/src/engine.rs` ligne 7
+`crates/mute-core/src/engine.rs` ligne 7
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -367,7 +367,7 @@ pub enum Mode {
 
 Niveau d’une ligne de journal : réussi, ignoré, information ou erreur.
 
-`crates/cleanup-core/src/engine.rs` ligne 15
+`crates/mute-core/src/engine.rs` ligne 15
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -384,7 +384,7 @@ pub enum Level {
 
 Ligne de journal : niveau et texte.
 
-`crates/cleanup-core/src/engine.rs` ligne 25
+`crates/mute-core/src/engine.rs` ligne 25
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -398,7 +398,7 @@ pub struct Line {
 
 Résultat d’un réglage : terminé, rien à faire, partiel ou échec.
 
-`crates/cleanup-core/src/engine.rs` ligne 32
+`crates/mute-core/src/engine.rs` ligne 32
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -415,7 +415,7 @@ pub enum Outcome {
 
 Rapport d’un réglage : identifiant, titre, résultat et lignes.
 
-`crates/cleanup-core/src/engine.rs` ligne 42
+`crates/mute-core/src/engine.rs` ligne 42
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -432,7 +432,7 @@ pub struct ItemReport {
 
 Rapport d’une exécution : mode, réglages traités, espace libéré, redémarrage nécessaire.
 
-`crates/cleanup-core/src/engine.rs` ligne 52
+`crates/mute-core/src/engine.rs` ligne 52
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -449,7 +449,7 @@ pub struct Report {
 
 Entrée du journal d’annulation : ancienne valeur de registre, ancien démarrage d’un service ou ancien état d’une fonctionnalité.
 
-`crates/cleanup-core/src/engine.rs` ligne 62
+`crates/mute-core/src/engine.rs` ligne 62
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -471,7 +471,7 @@ pub enum JournalEntry {
 
 Journal des changements appliqués, rejoué à l’envers pour les annuler.
 
-`crates/cleanup-core/src/engine.rs` ligne 82
+`crates/mute-core/src/engine.rs` ligne 82
 
 ```rust
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -484,7 +484,7 @@ pub struct Journal {
 
 État d’un réglage sur le poste : appliqué, partiel, à appliquer ou action ponctuelle.
 
-`crates/cleanup-core/src/engine.rs` ligne 98
+`crates/mute-core/src/engine.rs` ligne 98
 
 ```rust
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -501,7 +501,7 @@ pub enum TweakState {
 
 Statut d’un réglage envoyé à l’interface : description, risque, profils, réversibilité et état.
 
-`crates/cleanup-core/src/engine.rs` ligne 108
+`crates/mute-core/src/engine.rs` ligne 108
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -523,7 +523,7 @@ pub struct TweakStatus {
 
 Formate un nombre d’octets en o, Ko, Mo ou Go avec une virgule décimale.
 
-`crates/cleanup-core/src/engine.rs` ligne 123
+`crates/mute-core/src/engine.rs` ligne 123
 
 ```rust
 pub fn human_size(bytes: u64) -> String {
@@ -545,7 +545,7 @@ pub fn human_size(bytes: u64) -> String {
 
 Lit l’état actuel du poste pour chaque réglage du catalogue, sans rien modifier.
 
-`crates/cleanup-core/src/engine.rs` ligne 143
+`crates/mute-core/src/engine.rs` ligne 143
 
 ```rust
 pub fn inspect(catalog: &Catalog, backend: &dyn Backend) -> Vec<TweakStatus> {
@@ -567,7 +567,7 @@ pub fn inspect(catalog: &Catalog, backend: &dyn Backend) -> Vec<TweakStatus> {
 
 Exécute les réglages choisis dans l’ordre du catalogue, en aperçu ou en application, en alimentant le journal d’annulation.
 
-`crates/cleanup-core/src/engine.rs` ligne 272
+`crates/mute-core/src/engine.rs` ligne 272
 
 ```rust
 pub fn run_selected(
@@ -589,7 +589,7 @@ pub fn run_selected(
 
 Rejoue le journal à l’envers pour restaurer registre, services et fonctionnalités ; les entrées en échec restent dans le journal.
 
-`crates/cleanup-core/src/engine.rs` ligne 580
+`crates/mute-core/src/engine.rs` ligne 580
 
 ```rust
 pub fn revert(backend: &mut dyn Backend, journal: &mut Journal) -> Report {
@@ -610,13 +610,13 @@ pub fn revert(backend: &mut dyn Backend, journal: &mut Journal) -> Report {
 
 ## SIM
 
-Backend de simulation (cleanup-core)
+Backend de simulation (mute-core)
 
 ### [SIM-01] Backend de simulation
 
 Backend en mémoire qui imite un Windows 11 neuf : registre, applications, services, fonctionnalités, dossiers.
 
-`crates/cleanup-core/src/simulation.rs` ligne 13
+`crates/mute-core/src/simulation.rs` ligne 13
 
 ```rust
 #[derive(Debug, Clone)]
@@ -637,7 +637,7 @@ pub struct SimulationBackend {
 
 Crée l’état de départ d’un Windows 11 fraîchement installé.
 
-`crates/cleanup-core/src/simulation.rs` ligne 28
+`crates/mute-core/src/simulation.rs` ligne 28
 
 ```rust
 pub fn fresh_windows11() -> Self {
@@ -659,7 +659,7 @@ pub fn fresh_windows11() -> Self {
 
 Simule un accès refusé sur une valeur de registre, pour tester les échecs partiels.
 
-`crates/cleanup-core/src/simulation.rs` ligne 120
+`crates/mute-core/src/simulation.rs` ligne 120
 
 ```rust
 pub fn deny_registry(&mut self, hive: Hive, path: &str, name: &str) {
@@ -671,7 +671,7 @@ pub fn deny_registry(&mut self, hive: Hive, path: &str, name: &str) {
 
 Simule un poste joint à un domaine.
 
-`crates/cleanup-core/src/simulation.rs` ligne 125
+`crates/mute-core/src/simulation.rs` ligne 125
 
 ```rust
 pub fn set_domain_joined(&mut self, joined: bool) {
@@ -682,13 +682,13 @@ pub fn set_domain_joined(&mut self, joined: bool) {
 
 ## SVC
 
-Service applicatif (cleanup-core)
+Service applicatif (mute-core)
 
 ### [SVC-01] Informations de l’application
 
 Nom, version, backend, contexte du poste et taille du journal d’annulation.
 
-`crates/cleanup-core/src/service.rs` ligne 8
+`crates/mute-core/src/service.rs` ligne 8
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -706,7 +706,7 @@ pub struct AppInfo {
 
 Assemble catalogue, backend et journal ; expose état, exécution et annulation.
 
-`crates/cleanup-core/src/service.rs` ligne 19
+`crates/mute-core/src/service.rs` ligne 19
 
 ```rust
 pub struct AppService<B: Backend> {
@@ -884,7 +884,7 @@ En-tête, options, bandeau d’information, liste des réglages, panneau de sél
 ```html
 <main class="app">
   <header class="bar glass">
-    <h1>Black-Lab <span>Windows CleanUp</span></h1>
+    <h1>Black-Lab <span>M.U.T.E.</span></h1>
     <div class="controls">
       <select id="profile" class="pill" aria-label="Profil">
         <option value="personal">Poste personnel</option>
@@ -915,7 +915,7 @@ Lecture et écriture des préférences (verre fumé, profil) dans le stockage lo
 const prefs = {
   get(name, fallback) {
     try {
-      const value = window.localStorage.getItem(`cleanup.${name}`);
+      const value = window.localStorage.getItem(`mute.${name}`);
       return value === null ? fallback : value;
     } catch (_) {
       return fallback;
@@ -923,7 +923,7 @@ const prefs = {
   },
   set(name, value) {
     try {
-      window.localStorage.setItem(`cleanup.${name}`, String(value));
+      window.localStorage.setItem(`mute.${name}`, String(value));
 …
 ```
 

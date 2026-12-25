@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Black-Lab Windows CleanUp",
+  "productName": "Black-Lab M.U.T.E.",
   "version": "0.1.0",
-  "identifier": "fr.black-lab.cleanup",
+  "identifier": "fr.black-lab.mute",
   "build": {
     "frontendDist": "../ui"
   },
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Black-Lab Windows CleanUp",
+        "title": "Black-Lab M.U.T.E.",
         "width": 1180,
         "height": 760,
         "minWidth": 900,

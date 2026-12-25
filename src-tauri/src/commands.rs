@@ -1,6 +1,6 @@
 use std::sync::{Mutex, MutexGuard};
 
-use cleanup_core::{
+use mute_core::{
     AppInfo, AppService, Catalog, CatalogError, EngineError, Mode, Profile, Report,
     SimulationBackend, TweakStatus,
 };

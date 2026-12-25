@@ -34,7 +34,7 @@ impl<B: Backend> AppService<B> {
 
     pub fn info(&self) -> AppInfo {
         AppInfo {
-            name: "Black-Lab Windows CleanUp".to_string(),
+            name: "Black-Lab M.U.T.E.".to_string(),
             version: env!("CARGO_PKG_VERSION").to_string(),
             backend: self.backend.name().to_string(),
             context: self.backend.context(),

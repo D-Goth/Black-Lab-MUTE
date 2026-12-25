@@ -131,11 +131,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "black-lab-cleanup"
+name = "black-lab-mute"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "cleanup-core",
+ "mute-core",
  "serde",
  "tauri",
  "tauri-build",
@@ -328,15 +328,6 @@ dependencies = [
  "num-traits",
  "serde",
  "windows-link 0.2.1",
-]
-
-[[package]]
-name = "cleanup-core"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -1761,6 +1752,15 @@ dependencies = [
  "serde",
  "thiserror 2.0.24",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "mute-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.24",
 ]
 
 [[package]]

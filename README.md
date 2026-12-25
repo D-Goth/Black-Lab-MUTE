@@ -1,6 +1,6 @@
-# Black-Lab Windows CleanUp
+# Black-Lab M.U.T.E.
 
-Assainissement de Windows 11 : suppression des applications préinstallées, réduction de la télémétrie, des publicités et des fonctions d’IA, avec aperçu avant application et annulation des changements.
+*Minimize Unwanted Telemetry & Extras* : assainissement de Windows 11 : suppression des applications préinstallées, réduction de la télémétrie, des publicités et des fonctions d’IA, avec aperçu avant application et annulation des changements.
 
 > Jalon 1 : l’interface et le moteur sont prêts, l’accès réel à Windows (registre, services, applications) arrive au jalon suivant. Pour l’instant, l’application fonctionne en **mode simulation** et ne modifie pas le système.
 
@@ -28,13 +28,13 @@ cargo install tauri-cli --version "^2" --locked
 cargo tauri dev
 ```
 
-Tests du noyau : `cargo test -p cleanup-core`. Nomenclature : `python3 scripts/nomenclature.py --check`.
+Tests du noyau : `cargo test -p mute-core`. Nomenclature : `python3 scripts/nomenclature.py --check`.
 
 ## Structure
 
 ```
-crates/cleanup-core/   noyau : catalogue, moteur, journal, simulation
-crates/cleanup-core/catalog/fr.json   catalogue des réglages
+crates/mute-core/   noyau : catalogue, moteur, journal, simulation
+crates/mute-core/catalog/fr.json   catalogue des réglages
 src-tauri/             commandes Tauri
 ui/                    interface (HTML, CSS, JS sans dépendance)
 docs/NOMENCLATURE.md   codes de référence du projet (généré)
@@ -43,7 +43,7 @@ scripts/               vérification de la nomenclature
 
 ## Ajouter un réglage
 
-Un réglage est une entrée de `crates/cleanup-core/catalog/fr.json` : identifiant, titre, description, catégorie, risque, profils qui le présélectionnent et liste d’actions (registre, services, applications, fonctionnalité, désinstallation, nettoyage). Le chargement refuse les identifiants en double et les chemins de nettoyage qui ne commencent pas par une variable d’environnement.
+Un réglage est une entrée de `crates/mute-core/catalog/fr.json` : identifiant, titre, description, catégorie, risque, profils qui le présélectionnent et liste d’actions (registre, services, applications, fonctionnalité, désinstallation, nettoyage). Le chargement refuse les identifiants en double et les chemins de nettoyage qui ne commencent pas par une variable d’environnement.
 
 ## Licence
 

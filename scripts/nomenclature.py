@@ -88,7 +88,7 @@ def render(defs, tags):
     order = {p: i for i, p in enumerate(prefixes)}
     codes = defs.get("codes", {})
     out = [
-        "# Nomenclature de Black-Lab Windows CleanUp",
+        "# Nomenclature de Black-Lab M.U.T.E.",
         "",
         "Le code ne contient pas de commentaires explicatifs : chaque élément important porte un code de référence",
         "(`// [MIX-12]` en Rust et en JavaScript, `/* [STY-03] */` en CSS, `<!-- [HTM-02] -->` en HTML).",

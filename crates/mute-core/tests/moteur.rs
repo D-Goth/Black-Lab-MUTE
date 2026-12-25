@@ -1,4 +1,4 @@
-use cleanup_core::{
+use mute_core::{
     AppService, Backend, Catalog, CatalogError, EngineError, Hive, Level, Mode, Outcome, Profile,
     RegValue, ServiceStart, SimulationBackend, TweakState,
 };
@@ -245,7 +245,7 @@ fn le_backend_de_simulation_respecte_le_contrat() {
 
 #[test]
 fn la_reversibilite_ignore_les_actions_neutres() {
-    use cleanup_core::Reversibility;
+    use mute_core::Reversibility;
     let catalog = Catalog::builtin().unwrap();
     assert_eq!(
         catalog.get("restore-point").unwrap().reversibility(),

@@ -1,6 +1,6 @@
 [package]
-name = "cleanup-core"
-description = "Noyau de Black-Lab Windows CleanUp : catalogue de réglages, moteur d'exécution, journal d'annulation"
+name = "mute-core"
+description = "Noyau de Black-Lab M.U.T.E. : catalogue de réglages, moteur d'exécution, journal d'annulation"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

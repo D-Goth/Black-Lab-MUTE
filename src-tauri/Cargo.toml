@@ -1,6 +1,6 @@
 [package]
-name = "black-lab-cleanup"
-description = "Black-Lab Windows CleanUp — assainissement de Windows 11"
+name = "black-lab-mute"
+description = "Black-Lab M.U.T.E. — Minimize Unwanted Telemetry & Extras, pour Windows 11"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -20,4 +20,4 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 anyhow = "1"
-cleanup-core = { path = "../crates/cleanup-core" }
+mute-core = { path = "../crates/mute-core" }

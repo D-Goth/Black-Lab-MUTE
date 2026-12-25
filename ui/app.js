@@ -41,7 +41,7 @@ const LABELS = {
 const prefs = {
   get(name, fallback) {
     try {
-      const value = window.localStorage.getItem(`cleanup.${name}`);
+      const value = window.localStorage.getItem(`mute.${name}`);
       return value === null ? fallback : value;
     } catch (_) {
       return fallback;
@@ -49,7 +49,7 @@ const prefs = {
   },
   set(name, value) {
     try {
-      window.localStorage.setItem(`cleanup.${name}`, String(value));
+      window.localStorage.setItem(`mute.${name}`, String(value));
     } catch (_) {
       return;
     }
@@ -271,5 +271,5 @@ async function start() {
 if (window.__TAURI__) {
   start();
 } else {
-  els.log.replaceChildren(element('p', 'log-line error', 'Ouvrez Black-Lab Windows CleanUp depuis l’application.'));
+  els.log.replaceChildren(element('p', 'log-line error', 'Ouvrez Black-Lab M.U.T.E. depuis l’application.'));
 }
