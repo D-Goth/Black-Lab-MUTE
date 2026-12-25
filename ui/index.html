@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Black-Lab Windows CleanUp</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- [HTM-01] -->
+  <main class="app">
+    <header class="bar glass">
+      <h1>Black-Lab <span>Windows CleanUp</span></h1>
+      <div class="controls">
+        <select id="profile" class="pill" aria-label="Profil">
+          <option value="personal">Poste personnel</option>
+          <option value="workstation">Poste de travail (prudent)</option>
+        </select>
+        <button id="opts-toggle" class="pill ghost" type="button" aria-expanded="false" aria-controls="options">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+          Options
+        </button>
+      </div>
+    </header>
+
+    <section id="options" class="options glass" hidden>
+      <label class="switch"><input type="checkbox" id="opt-glass" checked><span>Verre fumé</span></label>
+      <label class="switch"><input type="checkbox" id="opt-skipped"><span>Afficher les éléments ignorés dans le journal</span></label>
+    </section>
+
+    <section id="banner" class="banner glass" hidden></section>
+
+    <div class="layout">
+      <section id="list" class="list" aria-label="Réglages"></section>
+
+      <aside class="side glass">
+        <h2>Sélection</h2>
+        <p id="summary" class="summary"></p>
+        <div class="actions">
+          <button id="preview" class="pill" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            Prévisualiser
+          </button>
+          <button id="apply" class="pill primary" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Appliquer
+          </button>
+          <button id="revert" class="pill" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            Annuler les changements
+          </button>
+        </div>
+        <h2>Journal</h2>
+        <div id="log" class="log" role="log" aria-live="polite"></div>
+      </aside>
+    </div>
+
+    <dialog id="confirm" class="dialog glass">
+      <h2>Confirmer l’application</h2>
+      <p id="confirm-text"></p>
+      <ul id="confirm-notes" class="notes"></ul>
+      <div class="dialog-actions">
+        <button id="confirm-cancel" class="pill" type="button">Annuler</button>
+        <button id="confirm-ok" class="pill primary" type="button">Appliquer</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

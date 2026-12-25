@@ -1,0 +1,267 @@
+[prefixes]
+CAT = "Catalogue de réglages (cleanup-core)"
+ERR = "Erreurs (cleanup-core)"
+BKD = "Accès au système : contrat du backend (cleanup-core)"
+ENG = "Moteur : aperçu, application, état, annulation (cleanup-core)"
+SIM = "Backend de simulation (cleanup-core)"
+SVC = "Service applicatif (cleanup-core)"
+APP = "Démarrage de l’application et commandes Tauri"
+HTM = "Interface : structure de la page"
+UI = "Interface : module JavaScript"
+STY = "Interface : feuille de style"
+
+[codes.CAT-01]
+titre = "Ruche du registre"
+definition = "Ruche du registre ciblée : HKCU (utilisateur) ou HKLM (machine)."
+
+[codes.CAT-02]
+titre = "Valeur de registre"
+definition = "Valeur de registre : entier 32 bits ou texte."
+
+[codes.CAT-03]
+titre = "Profil"
+definition = "Profil d’usage qui présélectionne des réglages : poste personnel ou poste de travail."
+
+[codes.CAT-04]
+titre = "Niveau de risque"
+definition = "Niveau de risque affiché pour un réglage : faible, moyen ou élevé."
+
+[codes.CAT-05]
+titre = "Action"
+definition = "Opération élémentaire d’un réglage : registre, suppression de valeur, applications, services, fonctionnalité, désinstallation, nettoyage, point de restauration."
+
+[codes.CAT-06]
+titre = "Réversibilité"
+definition = "Réversibilité d’un réglage : totale, partielle, nulle ou sans objet."
+
+[codes.CAT-07]
+titre = "Réglage"
+definition = "Réglage du catalogue : identifiant, titre, description, catégorie, risque, profils présélectionnés et actions."
+
+[codes.CAT-08]
+titre = "Catalogue"
+definition = "Catalogue de réglages chargé depuis un fichier JSON puis validé."
+
+[codes.CAT-09]
+titre = "Validation du catalogue"
+definition = "Valide le catalogue : non vide, identifiants uniques, chaque réglage et chaque action valides."
+
+[codes.CAT-10]
+titre = "Validation d’un identifiant"
+definition = "Valide un identifiant de réglage : minuscules, chiffres et tirets, 1 à 48 caractères."
+
+[codes.CAT-11]
+titre = "Chemin de nettoyage autorisé"
+definition = "Autorise uniquement les chemins commençant par une variable d’environnement, sans « .. » ni segment vide ; %TEMP% et %TMP% seuls sont admis sans sous-dossier."
+
+[codes.ERR-01]
+titre = "Erreurs de catalogue"
+definition = "Erreurs de lecture et de validation du catalogue."
+
+[codes.ERR-02]
+titre = "Erreur du backend"
+definition = "Erreur remontée par l’accès au système (registre, services, applications…)."
+
+[codes.ERR-03]
+titre = "Erreurs du moteur"
+definition = "Erreurs du moteur : réglage inconnu ou sélection vide."
+
+[codes.BKD-01]
+titre = "Démarrage d’un service"
+definition = "Mode de démarrage d’un service : automatique, manuel ou désactivé."
+
+[codes.BKD-02]
+titre = "Contexte du poste"
+definition = "Contexte du poste : droits administrateur, jonction à un domaine, édition de Windows."
+
+[codes.BKD-03]
+titre = "Contrat du backend"
+definition = "Contrat entre le moteur et le système : lecture et écriture du registre, applications, services, fonctionnalités, désinstallation, nettoyage, point de restauration."
+
+[codes.ENG-01]
+titre = "Mode d’exécution"
+definition = "Mode d’exécution : aperçu (aucune écriture) ou application."
+
+[codes.ENG-02]
+titre = "Niveau d’une ligne"
+definition = "Niveau d’une ligne de journal : réussi, ignoré, information ou erreur."
+
+[codes.ENG-03]
+titre = "Ligne de journal"
+definition = "Ligne de journal : niveau et texte."
+
+[codes.ENG-04]
+titre = "Résultat d’un réglage"
+definition = "Résultat d’un réglage : terminé, rien à faire, partiel ou échec."
+
+[codes.ENG-05]
+titre = "Rapport d’un réglage"
+definition = "Rapport d’un réglage : identifiant, titre, résultat et lignes."
+
+[codes.ENG-06]
+titre = "Rapport d’exécution"
+definition = "Rapport d’une exécution : mode, réglages traités, espace libéré, redémarrage nécessaire."
+
+[codes.ENG-07]
+titre = "Entrée du journal d’annulation"
+definition = "Entrée du journal d’annulation : ancienne valeur de registre, ancien démarrage d’un service ou ancien état d’une fonctionnalité."
+
+[codes.ENG-08]
+titre = "Journal d’annulation"
+definition = "Journal des changements appliqués, rejoué à l’envers pour les annuler."
+
+[codes.ENG-09]
+titre = "État d’un réglage"
+definition = "État d’un réglage sur le poste : appliqué, partiel, à appliquer ou action ponctuelle."
+
+[codes.ENG-10]
+titre = "Statut d’un réglage"
+definition = "Statut d’un réglage envoyé à l’interface : description, risque, profils, réversibilité et état."
+
+[codes.ENG-11]
+titre = "Taille lisible"
+definition = "Formate un nombre d’octets en o, Ko, Mo ou Go avec une virgule décimale."
+
+[codes.ENG-12]
+titre = "Inspection de l’état"
+definition = "Lit l’état actuel du poste pour chaque réglage du catalogue, sans rien modifier."
+
+[codes.ENG-13]
+titre = "Exécution d’une sélection"
+definition = "Exécute les réglages choisis dans l’ordre du catalogue, en aperçu ou en application, en alimentant le journal d’annulation."
+
+[codes.ENG-14]
+titre = "Annulation"
+definition = "Rejoue le journal à l’envers pour restaurer registre, services et fonctionnalités ; les entrées en échec restent dans le journal."
+
+[codes.SIM-01]
+titre = "Backend de simulation"
+definition = "Backend en mémoire qui imite un Windows 11 neuf : registre, applications, services, fonctionnalités, dossiers."
+
+[codes.SIM-02]
+titre = "Windows 11 neuf simulé"
+definition = "Crée l’état de départ d’un Windows 11 fraîchement installé."
+
+[codes.SIM-03]
+titre = "Refus d’accès simulé"
+definition = "Simule un accès refusé sur une valeur de registre, pour tester les échecs partiels."
+
+[codes.SIM-04]
+titre = "Domaine simulé"
+definition = "Simule un poste joint à un domaine."
+
+[codes.SVC-01]
+titre = "Informations de l’application"
+definition = "Nom, version, backend, contexte du poste et taille du journal d’annulation."
+
+[codes.SVC-02]
+titre = "Service applicatif"
+definition = "Assemble catalogue, backend et journal ; expose état, exécution et annulation."
+
+[codes.APP-01]
+titre = "Démarrage"
+definition = "Point d’entrée : construit l’état et enregistre les commandes Tauri."
+
+[codes.APP-02]
+titre = "État de l’application"
+definition = "État partagé : le service applicatif derrière un verrou."
+
+[codes.APP-03]
+titre = "Erreurs de commande"
+definition = "Erreurs renvoyées à l’interface : moteur ou verrou indisponible."
+
+[codes.APP-04]
+titre = "Sélections par défaut"
+definition = "Identifiants présélectionnés pour chaque profil."
+
+[codes.APP-05]
+titre = "État envoyé à l’interface"
+definition = "Informations, statut des réglages et sélections par défaut."
+
+[codes.APP-06]
+titre = "Résultat d’une exécution"
+definition = "Rapport d’exécution et état rafraîchi."
+
+[codes.APP-07]
+titre = "Commande get_state"
+definition = "Renvoie l’état courant des réglages."
+
+[codes.APP-08]
+titre = "Commande run_tweaks"
+definition = "Prévisualise ou applique les réglages choisis."
+
+[codes.APP-09]
+titre = "Commande revert_changes"
+definition = "Annule les changements du journal."
+
+[codes.HTM-01]
+titre = "Structure de la page"
+definition = "En-tête, options, bandeau d’information, liste des réglages, panneau de sélection et journal, boîte de confirmation."
+
+[codes.UI-01]
+titre = "Références et état"
+definition = "Appel des commandes, références DOM, libellés et état de la vue."
+
+[codes.UI-02]
+titre = "Préférences locales"
+definition = "Lecture et écriture des préférences (verre fumé, profil) dans le stockage local."
+
+[codes.UI-03]
+titre = "Liste des réglages"
+definition = "Construit les lignes de réglages groupées par catégorie."
+
+[codes.UI-04]
+titre = "Sélection et résumé"
+definition = "Calcule la sélection, le résumé et l’état des boutons ; applique le profil."
+
+[codes.UI-05]
+titre = "Bandeau d’information"
+definition = "Affiche le mode simulation, l’absence de droits administrateur et la jonction à un domaine."
+
+[codes.UI-06]
+titre = "Journal d’exécution"
+definition = "Affiche le rapport d’aperçu ou d’application dans le journal."
+
+[codes.UI-07]
+titre = "Exécution et confirmation"
+definition = "Lance une commande, rafraîchit la vue, ouvre la confirmation avant application."
+
+[codes.UI-08]
+titre = "Contrôles"
+definition = "Verre fumé, options, profil, boutons et boîte de confirmation."
+
+[codes.UI-09]
+titre = "Démarrage de l’interface"
+definition = "Charge les préférences et l’état puis affiche la liste."
+
+[codes.STY-01]
+titre = "Variables de la charte"
+definition = "Couleurs, rayon et jetons de la charte Black-Lab."
+
+[codes.STY-02]
+titre = "Polices hébergées"
+definition = "Bebas Neue, DM Sans et DM Mono servies depuis le dossier local."
+
+[codes.STY-03]
+titre = "Base et verre fumé"
+definition = "Réinitialisation, fond, verre fumé et version désactivée."
+
+[codes.STY-04]
+titre = "Boutons et commutateurs"
+definition = "Boutons arrondis, liste déroulante, cases et commutateurs."
+
+[codes.STY-05]
+titre = "Liste des réglages"
+definition = "Bandeau, disposition à deux colonnes, groupes, lignes et pastilles."
+
+[codes.STY-06]
+titre = "Panneau de sélection et journal"
+definition = "Panneau latéral, boutons d’action et journal."
+
+[codes.STY-07]
+titre = "Boîte de confirmation"
+definition = "Boîte de dialogue de confirmation."
+
+[codes.STY-08]
+titre = "Adaptation aux fenêtres étroites"
+definition = "Réduit la colonne latérale sur les petites largeurs."

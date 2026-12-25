@@ -1,0 +1,483 @@
+{
+  "tweaks": [
+    {
+      "id": "restore-point",
+      "title": "Point de restauration",
+      "description": "Crée un point de restauration avant toute modification. Windows n'en accepte qu'un par période de 24 heures.",
+      "category": "Sécurité",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "restore_point",
+          "description": "Avant Black-Lab Windows CleanUp"
+        }
+      ]
+    },
+    {
+      "id": "xbox",
+      "title": "Xbox et Game Bar",
+      "description": "Désactive l'enregistrement de jeu et la Game Bar, supprime les applications Xbox et coupe leurs services.",
+      "category": "Applications",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "values": {
+            "AppCaptureEnabled": 0,
+            "HistoricalCaptureEnabled": 0
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameBar",
+          "values": {
+            "ShowStartupPanel": 0,
+            "AllowAutoGameMode": 0
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+          "values": {
+            "AllowGameDVR": 0
+          }
+        },
+        {
+          "kind": "appx",
+          "names": [
+            "Microsoft.Xbox.TCUI",
+            "Microsoft.XboxGamingOverlay",
+            "Microsoft.XboxGameOverlay",
+            "Microsoft.XboxIdentityProvider",
+            "Microsoft.XboxSpeechToTextOverlay",
+            "Microsoft.GamingApp"
+          ]
+        },
+        {
+          "kind": "service",
+          "names": [
+            "XboxGipSvc",
+            "XboxNetApiSvc",
+            "XblAuthManager",
+            "XblGameSave"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apps-consumer",
+      "title": "Applications grand public",
+      "description": "Supprime les applications préinstallées sans usage professionnel : Clipchamp, Actualités, Météo, Solitaire, Cartes, Mon téléphone, Groove, Films et TV, Hub Office, Dev Home…",
+      "category": "Applications",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "appx",
+          "names": [
+            "Clipchamp.Clipchamp",
+            "Microsoft.549981C3F5F10",
+            "Microsoft.BingNews",
+            "Microsoft.BingWeather",
+            "Microsoft.GetHelp",
+            "Microsoft.Getstarted",
+            "Microsoft.Messaging",
+            "Microsoft.MicrosoftOfficeHub",
+            "Microsoft.MicrosoftSolitaireCollection",
+            "Microsoft.MixedReality.Portal",
+            "Microsoft.People",
+            "Microsoft.Windows.DevHome",
+            "Microsoft.WindowsFeedbackHub",
+            "Microsoft.WindowsMaps",
+            "Microsoft.YourPhone",
+            "Microsoft.ZuneMusic",
+            "Microsoft.ZuneVideo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apps-productivity",
+      "title": "Applications de productivité",
+      "description": "Supprime Teams, le nouvel Outlook, Courrier et Calendrier, OneNote, To Do, Caméra, Dictaphone, Alarmes et Power Automate. Sur un poste de travail, ces applications peuvent servir : à décocher en cas de doute.",
+      "category": "Applications",
+      "risk": "medium",
+      "restart": false,
+      "profiles": [
+        "personal"
+      ],
+      "actions": [
+        {
+          "kind": "appx",
+          "names": [
+            "Microsoft.Office.OneNote",
+            "Microsoft.OutlookForWindows",
+            "Microsoft.PowerAutomateDesktop",
+            "Microsoft.Todos",
+            "Microsoft.WindowsAlarms",
+            "Microsoft.WindowsCamera",
+            "Microsoft.WindowsCommunicationsApps",
+            "Microsoft.WindowsSoundRecorder",
+            "MicrosoftTeams",
+            "MSTeams"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telemetry",
+      "title": "Télémétrie",
+      "description": "Réduit la collecte de données de diagnostic et coupe les services associés. Sur Windows Famille et Pro, le niveau reste « Requis » : seules les éditions Entreprise et Éducation descendent à 0. Une stratégie de groupe de domaine peut aussi écraser ces valeurs.",
+      "category": "Confidentialité",
+      "risk": "medium",
+      "restart": false,
+      "profiles": [
+        "personal"
+      ],
+      "actions": [
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "values": {
+            "AllowTelemetry": 0,
+            "LimitDiagnosticLogCollection": 1,
+            "DisableOneSettingsDownloads": 1
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+          "values": {
+            "AllowTelemetry": 0
+          }
+        },
+        {
+          "kind": "service",
+          "names": [
+            "DiagTrack",
+            "dmwappushservice",
+            "diagnosticshub.standardcollector.service"
+          ]
+        },
+        {
+          "kind": "clean",
+          "paths": [
+            "%ProgramData%\\Microsoft\\Diagnosis\\ETLLogs\\AutoLogger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "error-reporting",
+      "title": "Rapport d'erreurs Windows",
+      "description": "Désactive l'envoi automatique des rapports d'erreurs à Microsoft. À laisser actif sur un poste suivi par un service informatique qui s'en sert.",
+      "category": "Confidentialité",
+      "risk": "medium",
+      "restart": false,
+      "profiles": [
+        "personal"
+      ],
+      "actions": [
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+          "values": {
+            "Disabled": 1
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting",
+          "values": {
+            "Disabled": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "onedrive",
+      "title": "OneDrive",
+      "description": "Désinstalle OneDrive, retire son démarrage automatique et bloque sa réinstallation. À utiliser avant toute configuration de OneDrive : les fichiers de votre dossier OneDrive ne sont jamais supprimés, mais la synchronisation s'arrête.",
+      "category": "Applications",
+      "risk": "high",
+      "restart": false,
+      "profiles": [
+        "personal"
+      ],
+      "actions": [
+        {
+          "kind": "uninstall",
+          "candidates": [
+            "%SystemRoot%\\SysWOW64\\OneDriveSetup.exe",
+            "%SystemRoot%\\System32\\OneDriveSetup.exe",
+            "%LocalAppData%\\Microsoft\\OneDrive\\OneDriveSetup.exe"
+          ],
+          "args": "/uninstall"
+        },
+        {
+          "kind": "registry_delete",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "names": [
+            "OneDrive"
+          ]
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive",
+          "values": {
+            "DisableFileSyncNGSC": 1
+          }
+        },
+        {
+          "kind": "clean",
+          "paths": [
+            "%LocalAppData%\\Microsoft\\OneDrive",
+            "%ProgramData%\\Microsoft OneDrive"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "widgets",
+      "title": "Widgets",
+      "description": "Masque le bouton Widgets, supprime le composant Web Experience et applique la stratégie de désactivation.",
+      "category": "Interface",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "values": {
+            "TaskbarDa": 0
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "values": {
+            "AllowNewsAndInterests": 0
+          }
+        },
+        {
+          "kind": "appx",
+          "names": [
+            "MicrosoftWindows.Client.WebExperience"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-search",
+      "title": "Recherche web",
+      "description": "Limite la recherche de la barre des tâches aux éléments locaux : plus de résultats Bing ni de Cortana, icône de recherche seule.",
+      "category": "IA et recherche",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "values": {
+            "BingSearchEnabled": 0,
+            "CortanaConsent": 0,
+            "AllowSearchToUseLocation": 0,
+            "SearchboxTaskbarMode": 1
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "values": {
+            "DisableWebSearch": 1,
+            "ConnectedSearchUseWeb": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ads",
+      "title": "Publicités et suggestions",
+      "description": "Supprime les suggestions du menu Démarrer, les applications installées en silence, l'identifiant publicitaire et les publicités de l'écran de verrouillage.",
+      "category": "Confidentialité",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "values": {
+            "ContentDeliveryAllowed": 0,
+            "OemPreInstalledAppsEnabled": 0,
+            "PreInstalledAppsEnabled": 0,
+            "PreInstalledAppsEverEnabled": 0,
+            "SilentInstalledAppsEnabled": 0,
+            "SystemPaneSuggestionsEnabled": 0,
+            "ShowSyncProviderNotifications": 0,
+            "RotatingLockScreenEnabled": 0,
+            "RotatingLockScreenOverlayEnabled": 0,
+            "SubscribedContent-310093Enabled": 0,
+            "SubscribedContent-314559Enabled": 0,
+            "SubscribedContent-338387Enabled": 0,
+            "SubscribedContent-338388Enabled": 0,
+            "SubscribedContent-338389Enabled": 0,
+            "SubscribedContent-338393Enabled": 0,
+            "SubscribedContent-353694Enabled": 0,
+            "SubscribedContent-353696Enabled": 0,
+            "SubscribedContent-353698Enabled": 0
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "values": {
+            "Enabled": 0
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "values": {
+            "DisableWindowsConsumerFeatures": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "copilot",
+      "title": "Copilot",
+      "description": "Désactive Copilot par stratégie, masque son bouton et supprime ses composants.",
+      "category": "IA et recherche",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "values": {
+            "TurnOffWindowsCopilot": 1
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "values": {
+            "TurnOffWindowsCopilot": 1
+          }
+        },
+        {
+          "kind": "registry",
+          "hive": "hkcu",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "values": {
+            "ShowCopilotButton": 0
+          }
+        },
+        {
+          "kind": "appx",
+          "names": [
+            "Microsoft.Windows.Ai.Copilot.Provider",
+            "Microsoft.Copilot",
+            "MicrosoftWindows.Client.Copilot"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "title": "Recall",
+      "description": "Désactive la fonctionnalité Recall (Windows 11 24H2 et suivants) et bloque l'analyse des données par l'IA. Un redémarrage est nécessaire.",
+      "category": "IA et recherche",
+      "risk": "low",
+      "restart": true,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "feature",
+          "name": "Recall"
+        },
+        {
+          "kind": "registry",
+          "hive": "hklm",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "values": {
+            "DisableAIDataAnalysis": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "temp-files",
+      "title": "Fichiers temporaires",
+      "description": "Vide les dossiers temporaires de l'utilisateur et de Windows. Le dossier Prefetch est volontairement conservé : il accélère le démarrage des programmes.",
+      "category": "Nettoyage",
+      "risk": "low",
+      "restart": false,
+      "profiles": [
+        "personal",
+        "workstation"
+      ],
+      "actions": [
+        {
+          "kind": "clean",
+          "paths": [
+            "%TEMP%",
+            "%SystemRoot%\\Temp"
+          ]
+        }
+      ]
+    }
+  ]
+}
