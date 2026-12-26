@@ -47,4 +47,4 @@ Un réglage est une entrée de `crates/mute-core/catalog/fr.json` : identifiant,
 
 ## Licence
 
-Ce logiciel est diffusé sous licence [Creative Commons Attribution - Pas d’Utilisation Commerciale 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) (CC BY-NC 4.0). Vous pouvez l’utiliser, le copier et le modifier à des fins non commerciales, à condition de mentionner l’auteur (D-Goth). Le texte complet figure dans le fichier `LICENSE`.
+Ce logiciel est diffusé sous licence [Creative Commons Attribution - Pas d’Utilisation Commerciale 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/deed.fr) (CC BY-NC 4.0). Vous pouvez l’utiliser, le copier et le modifier à des fins non commerciales, à condition de mentionner l’auteur (D-Goth) // Black-Lab.fr. Le texte complet figure dans le fichier `LICENSE`.
