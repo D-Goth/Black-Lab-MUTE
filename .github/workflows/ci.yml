@@ -30,3 +30,40 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: cargo build --release --workspace
+
+  essai-windows:
+    if: github.event_name != 'push'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Compilation
+        shell: cmd
+        run: cargo build --release -p black-lab-mute
+      - name: Aperçu
+        shell: cmd
+        run: |
+          start /wait "" target\release\black-lab-mute.exe --cli --apercu --profil personnel --rapport apercu.json
+          echo code=%errorlevel%
+          if not exist apercu.json exit /b 1
+          type apercu.json
+      - name: Application
+        shell: cmd
+        run: |
+          start /wait "" target\release\black-lab-mute.exe --cli --appliquer --profil personnel --rapport application.json
+          echo code=%errorlevel%
+          if not exist application.json exit /b 1
+          type application.json
+      - name: Journal
+        shell: cmd
+        run: |
+          dir "%LOCALAPPDATA%\Black-Lab\MUTE"
+          type "%LOCALAPPDATA%\Black-Lab\MUTE\journal.json"
+      - name: Annulation
+        shell: cmd
+        run: |
+          start /wait "" target\release\black-lab-mute.exe --cli --annuler --rapport annulation.json
+          echo code=%errorlevel%
+          if not exist annulation.json exit /b 1
+          type annulation.json
