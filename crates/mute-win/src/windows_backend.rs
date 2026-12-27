@@ -73,7 +73,7 @@ impl WindowsBackend {
             let full = id
                 .FullName()
                 .map_err(win_error("nom complet d'une application"))?;
-            list.push((name.to_string(), full.to_string()));
+            list.push((name.to_string_lossy(), full.to_string_lossy()));
         }
         *self.packages.borrow_mut() = Some(list.clone());
         Ok(list)
@@ -311,7 +311,7 @@ impl Backend for WindowsBackend {
         if code.is_err() {
             let text = result
                 .ErrorText()
-                .map(|t| t.to_string())
+                .map(|t| t.to_string_lossy())
                 .unwrap_or_default();
             return Err(BackendError(format!(
                 "suppression refusée pour {full_name} : {text}"
@@ -391,13 +391,14 @@ impl Backend for WindowsBackend {
         };
         let started = unsafe { SRSetRestorePointW(&info, &mut status) }.as_bool();
         if !started {
+            let code = { status.nStatus };
             return Err(BackendError(format!(
                 "point de restauration refusé (code {}) : la protection du système est peut-être désactivée",
-                status.nStatus.0
+                code.0
             )));
         }
         info.dwEventType = END_SYSTEM_CHANGE;
-        info.llSequenceNumber = status.llSequenceNumber;
+        info.llSequenceNumber = { status.llSequenceNumber };
         unsafe { SRSetRestorePointW(&info, &mut status) }
             .ok()
             .map_err(win_error("fin du point de restauration"))
