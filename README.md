@@ -2,7 +2,7 @@
 
 *Minimize Unwanted Telemetry & Extras* : assainissement de Windows 11 : suppression des applications préinstallées, réduction de la télémétrie, des publicités et des fonctions d’IA, avec aperçu avant application et annulation des changements.
 
-> Jalon 1 : l’interface et le moteur sont prêts, l’accès réel à Windows (registre, services, applications) arrive au jalon suivant. Pour l’instant, l’application fonctionne en **mode simulation** et ne modifie pas le système.
+> Jalon 2 : l’application agit désormais sur Windows (registre, services, applications, fonctionnalités, point de restauration, nettoyage), sans PowerShell. Elle demande les droits administrateur au lancement. Cette version n’a pas encore été éprouvée sur un poste réel : lancez d’abord un aperçu, et créez un point de restauration avant d’appliquer.
 
 ## Fonctions
 
@@ -11,13 +11,30 @@
 - Aperçu : chaque changement prévu est listé avant toute écriture.
 - Confirmation avant application, avec les points sensibles (réglages non réversibles, risque élevé, point de restauration absent).
 - Journal d’annulation : registre, services et fonctionnalités sont restaurés à leur valeur d’origine. Les applications supprimées ne sont pas restaurées.
+- Journal d’annulation enregistré sur disque (`%LOCALAPPDATA%\Black-Lab\MUTE\journal.json`) : l’annulation reste possible après un redémarrage de l’application.
+- Mode silencieux en ligne de commande, avec rapport JSON, pour la remise en état de plusieurs postes.
 - Verre fumé désactivable.
+
+## Mode silencieux
+
+```
+lancer-mute.bat --apercu --profil poste
+lancer-mute.bat --appliquer --profil personnel --rapport rapport.json
+lancer-mute.bat --appliquer --reglages xbox,widgets,copilot
+lancer-mute.bat --annuler
+lancer-mute.bat --liste
+```
+
+Sans argument, `lancer-mute.bat` ouvre l’interface. Le lanceur demande les droits administrateur si besoin. Codes de sortie : 0 réussi, 1 échec partiel, 2 erreur d’utilisation, 3 droits administrateur requis. L’option `--simulation` n’accède pas à Windows, pour essayer sans risque.
 
 ## Limites
 
 - Sur Windows Famille et Pro, le niveau de télémétrie minimal reste « Requis » : seules les éditions Entreprise et Éducation descendent à 0.
 - Sur un poste joint à un domaine, les stratégies de groupe peuvent annuler les réglages appliqués.
 - Les dossiers OneDrive de l’utilisateur ne sont jamais supprimés.
+- La suppression d’une application s’applique à tous les comptes et empêche sa réinstallation pour les nouveaux comptes ; elle ne peut pas être annulée par l’application.
+- Windows ne crée qu’un point de restauration toutes les 24 heures, et seulement si la protection du système est activée.
+- L’installateur n’est pas signé : SmartScreen peut afficher un avertissement au premier lancement. Choisissez « Informations complémentaires », puis « Exécuter quand même ».
 
 ## Compilation
 
@@ -28,12 +45,13 @@ cargo install tauri-cli --version "^2" --locked
 cargo tauri dev
 ```
 
-Tests du noyau : `cargo test -p mute-core`. Nomenclature : `python3 scripts/nomenclature.py --check`.
+Tests : `cargo test -p mute-core -p mute-win`. L’option `--simulation` (ou la variable d’environnement `MUTE_SIMULATION`) lance l’application sans accès réel à Windows, y compris sous Linux. Nomenclature : `python3 scripts/nomenclature.py --check`.
 
 ## Structure
 
 ```
-crates/mute-core/   noyau : catalogue, moteur, journal, simulation
+crates/mute-core/   noyau : catalogue, moteur, journal, simulation, ligne de commande
+crates/mute-win/    accès natif à Windows : registre, services, applications, DISM, nettoyage
 crates/mute-core/catalog/fr.json   catalogue des réglages
 src-tauri/             commandes Tauri
 ui/                    interface (HTML, CSS, JS sans dépendance)

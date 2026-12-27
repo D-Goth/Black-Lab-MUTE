@@ -21,3 +21,4 @@ serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 anyhow = "1"
 mute-core = { path = "../crates/mute-core" }
+mute-win = { path = "../crates/mute-win" }

@@ -8,6 +8,9 @@ SVC = "Service applicatif (mute-core)"
 APP = "Démarrage de l’application et commandes Tauri"
 HTM = "Interface : structure de la page"
 UI = "Interface : module JavaScript"
+STO = "Journal d’annulation sur disque (mute-core)"
+CLI = "Mode silencieux en ligne de commande (mute-core)"
+WIN = "Accès natif à Windows (mute-win)"
 STY = "Interface : feuille de style"
 
 [codes.CAT-01]
@@ -265,3 +268,187 @@ definition = "Boîte de dialogue de confirmation."
 [codes.STY-08]
 titre = "Adaptation aux fenêtres étroites"
 definition = "Réduit la colonne latérale sur les petites largeurs."
+
+[codes.ERR-04]
+titre = "Erreurs du journal"
+definition = "Erreurs de lecture ou d’écriture du journal d’annulation sur disque : accès impossible ou contenu illisible."
+
+[codes.ERR-05]
+titre = "Erreurs de la ligne de commande"
+definition = "Erreurs d’utilisation du mode silencieux : option inconnue, valeur manquante, profil inconnu, opération absente ou en double, sélection ambiguë."
+
+[codes.BKD-04]
+titre = "Backend dynamique"
+definition = "Implémentation du contrat de backend pour un backend boxé, ce qui permet de choisir au démarrage entre l’accès réel à Windows et la simulation."
+
+[codes.STO-01]
+titre = "Magasin du journal"
+definition = "Fichier JSON du journal d’annulation : chargement (avec mise en quarantaine d’un fichier corrompu sous le nom journal.json.corrompu) et enregistrement atomique par fichier temporaire puis renommage."
+
+[codes.CLI-01]
+titre = "Opération"
+definition = "Opération demandée en ligne de commande : aide, liste, aperçu, application ou annulation."
+
+[codes.CLI-02]
+titre = "Sélection"
+definition = "Réglages visés en ligne de commande : un profil ou une liste d’identifiants."
+
+[codes.CLI-03]
+titre = "Invocation"
+definition = "Demande complète analysée : opération, sélection, fichier de rapport éventuel et mode simulation."
+
+[codes.CLI-04]
+titre = "Aide"
+definition = "Texte d’aide du mode silencieux, avec les opérations, les options et les codes de sortie."
+
+[codes.CLI-05]
+titre = "Analyse des arguments"
+definition = "Analyse des arguments du mode silencieux en une invocation, ou en erreur d’utilisation."
+
+[codes.CLI-06]
+titre = "Exécution"
+definition = "Exécute une invocation sur le service applicatif, écrit le compte rendu et le rapport JSON, et renvoie le code de sortie : 0 réussi, 1 échec partiel, 2 erreur d’utilisation, 3 droits administrateur requis."
+
+[codes.APP-10]
+titre = "Sortie console"
+definition = "Choix de la sortie du mode silencieux : console du processus parent si elle existe, sinon sortie standard."
+
+[codes.APP-11]
+titre = "Mode silencieux"
+definition = "Point d’entrée du mode silencieux : analyse, création du service avec le backend choisi et du journal persistant, exécution."
+
+[codes.WIN-01]
+titre = "Expansion des variables"
+definition = "Remplace les variables d’environnement %NOM% d’un chemin ; renvoie rien si une variable est inconnue ou mal formée."
+
+[codes.WIN-02]
+titre = "Expansion système"
+definition = "Expansion des variables d’environnement avec l’environnement du processus."
+
+[codes.WIN-03]
+titre = "Dossier de données"
+definition = "Dossier de données de l’application : %LOCALAPPDATA%\\Black-Lab\\MUTE sous Windows, ~/.local/share/black-lab/mute ailleurs. Il contient le journal d’annulation."
+
+[codes.WIN-04]
+titre = "Garde-fou de racine"
+definition = "Refuse tout nettoyage dont le dossier est trop proche de la racine du disque (moins de trois composants), en plus de la validation du catalogue."
+
+[codes.WIN-05]
+titre = "Taille d’une arborescence"
+definition = "Taille cumulée des fichiers d’une arborescence, sans suivre les liens symboliques ni les jonctions."
+
+[codes.WIN-06]
+titre = "Vidage d’un dossier"
+definition = "Supprime le contenu d’un dossier sans toucher au dossier lui-même ni suivre les liens ; les fichiers verrouillés sont ignorés et seule la taille réellement libérée est comptée."
+
+[codes.WIN-07]
+titre = "Mesure d’un nettoyage"
+definition = "Mesure l’espace récupérable pour un chemin du catalogue après expansion des variables."
+
+[codes.WIN-08]
+titre = "Nettoyage d’un chemin"
+definition = "Vide le dossier désigné par un chemin du catalogue après expansion et garde-fou."
+
+[codes.WIN-09]
+titre = "Nom de famille d’un paquet"
+definition = "Déduit le nom de famille d’une application (nom_éditeur) de son nom complet, utilisé pour retirer l’application des futurs comptes."
+
+[codes.WIN-10]
+titre = "Libellé d’édition"
+definition = "Compose le libellé de l’édition (Windows 11 Pro, Famille…) à partir de EditionID et du numéro de build ; la build 22000 et au-delà est Windows 11."
+
+[codes.WIN-11]
+titre = "Démarrage de service lu"
+definition = "Convertit la valeur brute de démarrage d’un service (2, 3, 4) en mode automatique, manuel ou désactivé."
+
+[codes.WIN-12]
+titre = "Démarrage de service écrit"
+definition = "Convertit un mode de démarrage en valeur brute pour le gestionnaire de services."
+
+[codes.WIN-13]
+titre = "Résultat de processus"
+definition = "Code de sortie et texte d’un programme externe lancé par l’application."
+
+[codes.WIN-14]
+titre = "Lancement sans fenêtre"
+definition = "Lance un programme externe (dism.exe, désinstalleur) sans fenêtre, sans shell ni interpréteur de scripts, avec des arguments séparés."
+
+[codes.WIN-15]
+titre = "Statut DISM"
+definition = "Issue d’une commande DISM : terminée (avec ou sans redémarrage), fonctionnalité inconnue ou échec avec son code."
+
+[codes.WIN-16]
+titre = "Code de sortie DISM"
+definition = "Classe le code de sortie de DISM : 0 réussi, 3010 redémarrage requis, 0x800F080C fonctionnalité inconnue."
+
+[codes.WIN-17]
+titre = "État d’une fonctionnalité"
+definition = "Lit la ligne State de la sortie DISM (forcée en anglais avec /English) : activée ou désactivée, en comptant les états en attente."
+
+[codes.WIN-18]
+titre = "Nom de fonctionnalité valide"
+definition = "Valide le nom d’une fonctionnalité : lettres, chiffres, tiret, tiret bas et point, 128 caractères au plus."
+
+[codes.WIN-19]
+titre = "Lecture d’une fonctionnalité"
+definition = "État d’une fonctionnalité facultative via dism.exe /Get-FeatureInfo ; absent si elle n’existe pas sur ce système."
+
+[codes.WIN-20]
+titre = "Écriture d’une fonctionnalité"
+definition = "Active ou désactive une fonctionnalité via dism.exe, sans redémarrage forcé."
+
+[codes.WIN-21]
+titre = "Désinstalleur trouvé"
+definition = "Premier programme de désinstallation existant parmi les candidats du catalogue, après expansion des variables."
+
+[codes.WIN-22]
+titre = "Découpage des arguments"
+definition = "Découpe la chaîne d’arguments d’un désinstalleur en arguments séparés."
+
+[codes.WIN-23]
+titre = "Lancement du désinstalleur"
+definition = "Lance le désinstalleur et attend sa fin ; un code non nul est une erreur."
+
+[codes.WIN-24]
+titre = "Choix du backend"
+definition = "Choisit l’accès réel à Windows ou la simulation ; hors Windows, toujours la simulation."
+
+[codes.WIN-25]
+titre = "Rattachement à la console"
+definition = "Rattache le processus à la console du processus parent pour que le mode silencieux puisse écrire dans un terminal, bien que l’application soit une application fenêtrée."
+
+[codes.WIN-26]
+titre = "Backend Windows"
+definition = "Backend natif : registre (winreg), services (gestionnaire de services), applications (API WinRT PackageManager), fonctionnalités (dism.exe), point de restauration (SRSetRestorePointW), nettoyage de fichiers. Les blocs unsafe sont limités aux appels Win32 dont les pointeurs et tailles sont locaux."
+
+[codes.WIN-27]
+titre = "Erreur WinRT/Win32"
+definition = "Convertit une erreur de l’API Windows en erreur de backend avec son contexte."
+
+[codes.WIN-28]
+titre = "Erreur d’entrée-sortie"
+definition = "Convertit une erreur d’entrée-sortie en erreur de backend avec le chemin concerné."
+
+[codes.WIN-29]
+titre = "Droits administrateur"
+definition = "Teste si le processus est élevé en lisant l’élévation du jeton du processus."
+
+[codes.WIN-30]
+titre = "Poste joint à un domaine"
+definition = "Teste si le poste est joint à un domaine Active Directory (NetGetJoinInformation)."
+
+[codes.WIN-31]
+titre = "Édition lue"
+definition = "Lit l’édition et le numéro de build de Windows dans le registre pour composer le libellé affiché."
+
+[codes.WIN-32]
+titre = "Poignée de service"
+definition = "Poignée du gestionnaire de services refermée automatiquement à la sortie de portée."
+
+[codes.WIN-33]
+titre = "Dossier de données hors Windows"
+definition = "Dossier de données sur les autres systèmes (essais sous Linux) : $XDG_DATA_HOME ou ~/.local/share, puis black-lab/mute."
+
+[codes.WIN-34]
+titre = "Choix du backend hors Windows"
+definition = "Hors Windows, l’application n’a aucun accès réel au système : elle utilise toujours la simulation."

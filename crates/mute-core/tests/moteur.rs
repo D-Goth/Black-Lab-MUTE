@@ -115,7 +115,7 @@ fn annuler_restaure_registre_services_et_fonctionnalite() {
     )
     .unwrap();
     assert_eq!(state_of(&svc, "recall"), TweakState::Applied);
-    let report = svc.revert();
+    let report = svc.revert().unwrap();
     assert_eq!(report.items[0].outcome, Outcome::Done);
     assert_eq!(svc.info().journal_len, 0);
     assert_eq!(state_of(&svc, "recall"), TweakState::NotApplied);
@@ -132,7 +132,7 @@ fn les_applications_supprimees_ne_reviennent_pas_a_l_annulation() {
     let mut svc = service();
     svc.run(&ids(&["apps-consumer"]), Mode::Apply).unwrap();
     assert_eq!(state_of(&svc, "apps-consumer"), TweakState::Applied);
-    svc.revert();
+    svc.revert().unwrap();
     assert_eq!(state_of(&svc, "apps-consumer"), TweakState::Applied);
 }
 

@@ -51,3 +51,66 @@ pub trait Backend {
     fn clean_run(&mut self, path: &str) -> Result<u64, BackendError>;
     fn restore_point(&mut self, description: &str) -> Result<(), BackendError>;
 }
+
+// [BKD-04]
+impl Backend for Box<dyn Backend + Send> {
+    fn name(&self) -> &'static str {
+        (**self).name()
+    }
+    fn context(&self) -> Context {
+        (**self).context()
+    }
+    fn registry_get(
+        &self,
+        hive: Hive,
+        path: &str,
+        name: &str,
+    ) -> Result<Option<RegValue>, BackendError> {
+        (**self).registry_get(hive, path, name)
+    }
+    fn registry_set(
+        &mut self,
+        hive: Hive,
+        path: &str,
+        name: &str,
+        value: &RegValue,
+    ) -> Result<(), BackendError> {
+        (**self).registry_set(hive, path, name, value)
+    }
+    fn registry_delete(&mut self, hive: Hive, path: &str, name: &str) -> Result<(), BackendError> {
+        (**self).registry_delete(hive, path, name)
+    }
+    fn appx_find(&self, name: &str) -> Result<Vec<String>, BackendError> {
+        (**self).appx_find(name)
+    }
+    fn appx_remove(&mut self, full_name: &str) -> Result<(), BackendError> {
+        (**self).appx_remove(full_name)
+    }
+    fn service_get(&self, name: &str) -> Result<Option<ServiceStart>, BackendError> {
+        (**self).service_get(name)
+    }
+    fn service_set(&mut self, name: &str, start: ServiceStart) -> Result<(), BackendError> {
+        (**self).service_set(name, start)
+    }
+    fn feature_get(&self, name: &str) -> Result<Option<bool>, BackendError> {
+        (**self).feature_get(name)
+    }
+    fn feature_set(&mut self, name: &str, enabled: bool) -> Result<(), BackendError> {
+        (**self).feature_set(name, enabled)
+    }
+    fn uninstall_find(&self, candidates: &[String]) -> Result<Option<String>, BackendError> {
+        (**self).uninstall_find(candidates)
+    }
+    fn uninstall_run(&mut self, program: &str, args: &str) -> Result<(), BackendError> {
+        (**self).uninstall_run(program, args)
+    }
+    fn clean_measure(&self, path: &str) -> Result<u64, BackendError> {
+        (**self).clean_measure(path)
+    }
+    fn clean_run(&mut self, path: &str) -> Result<u64, BackendError> {
+        (**self).clean_run(path)
+    }
+    fn restore_point(&mut self, description: &str) -> Result<(), BackendError> {
+        (**self).restore_point(description)
+    }
+}
