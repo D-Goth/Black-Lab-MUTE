@@ -136,8 +136,9 @@ function renderBanner() {
   const { info } = view.data;
   const notes = [];
   if (info.backend === 'simulation') {
-    notes.push('Mode simulation : aucun réglage de ce système n’est modifié. L’accès réel à Windows arrive au prochain jalon.');
+    notes.push('Mode simulation : aucun réglage de ce système n’est modifié.');
   }
+  if (info.notice) notes.push(info.notice);
   if (!info.context.admin) notes.push('Les droits administrateur sont nécessaires pour appliquer ces réglages.');
   if (info.context.domainJoined) {
     notes.push('Ce poste est joint à un domaine : les stratégies de groupe peuvent annuler ces réglages. Voyez avec votre service informatique.');

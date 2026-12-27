@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/mute-core", "src-tauri"]
+members = ["crates/mute-core", "crates/mute-win", "src-tauri"]
 resolver = "3"
 
 [workspace.package]

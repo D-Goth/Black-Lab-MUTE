@@ -23,14 +23,17 @@ ne pas le modifier à la main.
 | Préfixe | Périmètre | Codes |
 |---|---|---|
 | [`CAT`](#cat) | Catalogue de réglages (mute-core) | 11 |
-| [`ERR`](#err) | Erreurs (mute-core) | 3 |
-| [`BKD`](#bkd) | Accès au système : contrat du backend (mute-core) | 3 |
+| [`ERR`](#err) | Erreurs (mute-core) | 5 |
+| [`BKD`](#bkd) | Accès au système : contrat du backend (mute-core) | 4 |
 | [`ENG`](#eng) | Moteur : aperçu, application, état, annulation (mute-core) | 14 |
 | [`SIM`](#sim) | Backend de simulation (mute-core) | 4 |
 | [`SVC`](#svc) | Service applicatif (mute-core) | 2 |
-| [`APP`](#app) | Démarrage de l’application et commandes Tauri | 9 |
+| [`APP`](#app) | Démarrage de l’application et commandes Tauri | 11 |
 | [`HTM`](#htm) | Interface : structure de la page | 1 |
 | [`UI`](#ui) | Interface : module JavaScript | 9 |
+| [`STO`](#sto) | Journal d’annulation sur disque (mute-core) | 1 |
+| [`CLI`](#cli) | Mode silencieux en ligne de commande (mute-core) | 6 |
+| [`WIN`](#win) | Accès natif à Windows (mute-win) | 34 |
 | [`STY`](#sty) | Interface : feuille de style | 8 |
 
 ## CAT
@@ -281,7 +284,47 @@ pub enum EngineError {
     UnknownTweak(String),
     #[error("aucun réglage sélectionné")]
     EmptySelection,
+    #[error("{0}")]
+    Journal(#[from] StoreError),
 }
+```
+
+### [ERR-04] Erreurs du journal
+
+Erreurs de lecture ou d’écriture du journal d’annulation sur disque : accès impossible ou contenu illisible.
+
+`crates/mute-core/src/error.rs` ligne 32
+
+```rust
+#[derive(Debug, Error)]
+pub enum StoreError {
+    #[error("journal « {path} » inaccessible : {reason}")]
+    Io { path: String, reason: String },
+    #[error("journal « {path} » illisible : {reason}")]
+    Format { path: String, reason: String },
+}
+```
+
+### [ERR-05] Erreurs de la ligne de commande
+
+Erreurs d’utilisation du mode silencieux : option inconnue, valeur manquante, profil inconnu, opération absente ou en double, sélection ambiguë.
+
+`crates/mute-core/src/error.rs` ligne 41
+
+```rust
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum CliError {
+    #[error("option inconnue : {0}")]
+    UnknownOption(String),
+    #[error("valeur manquante pour {0}")]
+    MissingValue(String),
+    #[error("profil inconnu : {0} (personnel ou poste)")]
+    UnknownProfile(String),
+    #[error("indiquer une opération : --liste, --apercu, --appliquer ou --annuler")]
+    NoOperation,
+    #[error("une seule opération à la fois")]
+    TooManyOperations,
+…
 ```
 
 
@@ -340,6 +383,28 @@ pub trait Backend {
     fn registry_set(
         &mut self,
         hive: Hive,
+…
+```
+
+### [BKD-04] Backend dynamique
+
+Implémentation du contrat de backend pour un backend boxé, ce qui permet de choisir au démarrage entre l’accès réel à Windows et la simulation.
+
+`crates/mute-core/src/backend.rs` ligne 55
+
+```rust
+impl Backend for Box<dyn Backend + Send> {
+    fn name(&self) -> &'static str {
+        (**self).name()
+    }
+    fn context(&self) -> Context {
+        (**self).context()
+    }
+    fn registry_get(
+        &self,
+        hive: Hive,
+        path: &str,
+        name: &str,
 …
 ```
 
@@ -688,7 +753,7 @@ Service applicatif (mute-core)
 
 Nom, version, backend, contexte du poste et taille du journal d’annulation.
 
-`crates/mute-core/src/service.rs` ligne 8
+`crates/mute-core/src/service.rs` ligne 9
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -699,6 +764,7 @@ pub struct AppInfo {
     pub backend: String,
     pub context: Context,
     pub journal_len: usize,
+    pub notice: Option<String>,
 }
 ```
 
@@ -706,13 +772,15 @@ pub struct AppInfo {
 
 Assemble catalogue, backend et journal ; expose état, exécution et annulation.
 
-`crates/mute-core/src/service.rs` ligne 19
+`crates/mute-core/src/service.rs` ligne 21
 
 ```rust
 pub struct AppService<B: Backend> {
     catalog: Catalog,
     backend: B,
     journal: Journal,
+    store: Option<JournalStore>,
+    notice: Option<String>,
 }
 ```
 
@@ -725,21 +793,22 @@ Démarrage de l’application et commandes Tauri
 
 Point d’entrée : construit l’état et enregistre les commandes Tauri.
 
-`src-tauri/src/main.rs` ligne 8
+`src-tauri/src/main.rs` ligne 9
 
 ```rust
 fn main() -> anyhow::Result<()> {
-    let state = AppState::new()?;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|arg| arg == "--cli") {
+        let rest: Vec<String> = args.into_iter().filter(|arg| arg != "--cli").collect();
+        std::process::exit(cli::run(&rest));
+    }
+    let simulation = args.iter().any(|arg| arg == "--simulation")
+        || std::env::var_os("MUTE_SIMULATION").is_some();
+    let state = AppState::new(simulation)?;
     tauri::Builder::default()
         .manage(state)
         .invoke_handler(tauri::generate_handler![
-            commands::get_state,
-            commands::run_tweaks,
-            commands::revert_changes,
-        ])
-        .run(tauri::generate_context!())?;
-    Ok(())
-}
+…
 ```
 
 ### [APP-02] État de l’application
@@ -750,7 +819,7 @@ fn main() -> anyhow::Result<()> {
 
 ```rust
 pub struct AppState {
-    service: Mutex<Service>,
+    service: Arc<Mutex<Service>>,
 }
 ```
 
@@ -758,7 +827,7 @@ pub struct AppState {
 
 Erreurs renvoyées à l’interface : moteur ou verrou indisponible.
 
-`src-tauri/src/commands.rs` ligne 33
+`src-tauri/src/commands.rs` ligne 36
 
 ```rust
 #[derive(Debug, Error)]
@@ -767,6 +836,8 @@ pub enum CmdError {
     Engine(#[from] EngineError),
     #[error("état interne indisponible")]
     Lock,
+    #[error("tâche interrompue")]
+    Task,
 }
 ```
 
@@ -774,7 +845,7 @@ pub enum CmdError {
 
 Identifiants présélectionnés pour chaque profil.
 
-`src-tauri/src/commands.rs` ligne 48
+`src-tauri/src/commands.rs` ligne 53
 
 ```rust
 #[derive(Serialize)]
@@ -789,7 +860,7 @@ pub struct Defaults {
 
 Informations, statut des réglages et sélections par défaut.
 
-`src-tauri/src/commands.rs` ligne 56
+`src-tauri/src/commands.rs` ligne 61
 
 ```rust
 #[derive(Serialize)]
@@ -805,7 +876,7 @@ pub struct StateDto {
 
 Rapport d’exécution et état rafraîchi.
 
-`src-tauri/src/commands.rs` ligne 65
+`src-tauri/src/commands.rs` ligne 70
 
 ```rust
 #[derive(Serialize)]
@@ -820,13 +891,18 @@ pub struct RunDto {
 
 Renvoie l’état courant des réglages.
 
-`src-tauri/src/commands.rs` ligne 84
+`src-tauri/src/commands.rs` ligne 89
 
 ```rust
 #[tauri::command]
-pub fn get_state(state: State<'_, AppState>) -> Result<StateDto, CmdError> {
-    let service = state.service()?;
-    Ok(state_of(&service))
+pub async fn get_state(state: State<'_, AppState>) -> Result<StateDto, CmdError> {
+    let service = state.handle();
+    tauri::async_runtime::spawn_blocking(move || {
+        let guard = service.lock().map_err(|_| CmdError::Lock)?;
+        Ok(state_of(&guard))
+    })
+    .await
+    .map_err(|_| CmdError::Task)?
 }
 ```
 
@@ -834,21 +910,21 @@ pub fn get_state(state: State<'_, AppState>) -> Result<StateDto, CmdError> {
 
 Prévisualise ou applique les réglages choisis.
 
-`src-tauri/src/commands.rs` ligne 91
+`src-tauri/src/commands.rs` ligne 101
 
 ```rust
 #[tauri::command]
-pub fn run_tweaks(
+pub async fn run_tweaks(
     state: State<'_, AppState>,
     ids: Vec<String>,
     mode: Mode,
 ) -> Result<RunDto, CmdError> {
-    let mut service = state.service()?;
-    let report = service.run(&ids, mode)?;
-    Ok(RunDto {
-        report,
-        state: state_of(&service),
-    })
+    let service = state.handle();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut guard = service.lock().map_err(|_| CmdError::Lock)?;
+        let report = guard.run(&ids, mode)?;
+        Ok(RunDto {
+            report,
 …
 ```
 
@@ -856,18 +932,60 @@ pub fn run_tweaks(
 
 Annule les changements du journal.
 
-`src-tauri/src/commands.rs` ligne 106
+`src-tauri/src/commands.rs` ligne 121
 
 ```rust
 #[tauri::command]
-pub fn revert_changes(state: State<'_, AppState>) -> Result<RunDto, CmdError> {
-    let mut service = state.service()?;
-    let report = service.revert();
-    Ok(RunDto {
-        report,
-        state: state_of(&service),
+pub async fn revert_changes(state: State<'_, AppState>) -> Result<RunDto, CmdError> {
+    let service = state.handle();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut guard = service.lock().map_err(|_| CmdError::Lock)?;
+        let report = guard.revert()?;
+        Ok(RunDto {
+            report,
+            state: state_of(&guard),
+        })
     })
+    .await
+…
+```
+
+### [APP-10] Sortie console
+
+Choix de la sortie du mode silencieux : console du processus parent si elle existe, sinon sortie standard.
+
+`src-tauri/src/cli.rs` ligne 6
+
+```rust
+fn output() -> Box<dyn Write> {
+    #[cfg(windows)]
+    if let Some(console) = mute_win::console::attach_parent() {
+        return Box::new(console);
+    }
+    Box::new(std::io::stdout())
 }
+```
+
+### [APP-11] Mode silencieux
+
+Point d’entrée du mode silencieux : analyse, création du service avec le backend choisi et du journal persistant, exécution.
+
+`src-tauri/src/cli.rs` ligne 15
+
+```rust
+pub fn run(args: &[String]) -> i32 {
+    let mut out = output();
+    let invocation = match parse_args(args) {
+        Ok(invocation) => invocation,
+        Err(error) => {
+            drop(write!(out, "{error}\n\n{USAGE}"));
+            return 2;
+        }
+    };
+    let catalog = match Catalog::builtin() {
+        Ok(catalog) => catalog,
+        Err(error) => {
+…
 ```
 
 
@@ -1060,6 +1178,720 @@ async function start() {
   }
   renderBanner();
 …
+```
+
+
+## STO
+
+Journal d’annulation sur disque (mute-core)
+
+### [STO-01] Magasin du journal
+
+Fichier JSON du journal d’annulation : chargement (avec mise en quarantaine d’un fichier corrompu sous le nom journal.json.corrompu) et enregistrement atomique par fichier temporaire puis renommage.
+
+`crates/mute-core/src/store.rs` ligne 8
+
+```rust
+#[derive(Debug, Clone)]
+pub struct JournalStore {
+    path: PathBuf,
+}
+```
+
+
+## CLI
+
+Mode silencieux en ligne de commande (mute-core)
+
+### [CLI-01] Opération
+
+Opération demandée en ligne de commande : aide, liste, aperçu, application ou annulation.
+
+`crates/mute-core/src/cli.rs` ligne 10
+
+```rust
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Operation {
+    Help,
+    List,
+    Run(Mode),
+    Revert,
+}
+```
+
+### [CLI-02] Sélection
+
+Réglages visés en ligne de commande : un profil ou une liste d’identifiants.
+
+`crates/mute-core/src/cli.rs` ligne 19
+
+```rust
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Selection {
+    Profile(Profile),
+    Ids(Vec<String>),
+}
+```
+
+### [CLI-03] Invocation
+
+Demande complète analysée : opération, sélection, fichier de rapport éventuel et mode simulation.
+
+`crates/mute-core/src/cli.rs` ligne 26
+
+```rust
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Invocation {
+    pub operation: Operation,
+    pub selection: Selection,
+    pub report: Option<PathBuf>,
+    pub simulation: bool,
+}
+```
+
+### [CLI-04] Aide
+
+Texte d’aide du mode silencieux, avec les opérations, les options et les codes de sortie.
+
+`crates/mute-core/src/cli.rs` ligne 35
+
+```rust
+pub const USAGE: &str = "Utilisation : black-lab-mute --cli <opération> [options]\n\
+\n\
+Opérations (une seule) :\n\
+  --liste             affiche les réglages et leur état\n\
+  --apercu            simule sans rien modifier\n\
+  --appliquer         applique la sélection\n\
+  --annuler           annule les changements du journal\n\
+  --aide              affiche ce message\n\
+\n\
+Options :\n\
+  --profil <p>        personnel (défaut) ou poste\n\
+  --reglages <a,b>    liste d'identifiants, à la place du profil\n\
+…
+```
+
+### [CLI-05] Analyse des arguments
+
+Analyse des arguments du mode silencieux en une invocation, ou en erreur d’utilisation.
+
+`crates/mute-core/src/cli.rs` ligne 53
+
+```rust
+pub fn parse_args(args: &[String]) -> Result<Invocation, CliError> {
+    let mut operation: Option<Operation> = None;
+    let mut profile: Option<Profile> = None;
+    let mut ids: Option<Vec<String>> = None;
+    let mut report = None;
+    let mut simulation = false;
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        match arg.as_str() {
+            "--liste" => set_operation(&mut operation, Operation::List)?,
+            "--apercu" => set_operation(&mut operation, Operation::Run(Mode::Preview))?,
+            "--appliquer" => set_operation(&mut operation, Operation::Run(Mode::Apply))?,
+…
+```
+
+### [CLI-06] Exécution
+
+Exécute une invocation sur le service applicatif, écrit le compte rendu et le rapport JSON, et renvoie le code de sortie : 0 réussi, 1 échec partiel, 2 erreur d’utilisation, 3 droits administrateur requis.
+
+`crates/mute-core/src/cli.rs` ligne 124
+
+```rust
+pub fn execute<B: Backend>(
+    invocation: &Invocation,
+    service: &mut AppService<B>,
+    out: &mut dyn Write,
+) -> i32 {
+    match &invocation.operation {
+        Operation::Help => emit(out, USAGE, 0),
+        Operation::List => list(service, out),
+        Operation::Run(mode) => {
+            if *mode == Mode::Apply && !service.is_elevated() {
+                return emit(out, "Droits administrateur requis pour appliquer.\n", 3);
+            }
+…
+```
+
+
+## WIN
+
+Accès natif à Windows (mute-win)
+
+### [WIN-01] Expansion des variables
+
+Remplace les variables d’environnement %NOM% d’un chemin ; renvoie rien si une variable est inconnue ou mal formée.
+
+`crates/mute-win/src/paths.rs` ligne 3
+
+```rust
+pub fn expand_with(input: &str, lookup: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let mut out = String::with_capacity(input.len());
+    let mut rest = input;
+    while let Some(start) = rest.find('%') {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 1..];
+        let end = after.find('%')?;
+        let name = &after[..end];
+        let valid = !name.is_empty()
+            && name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '(' | ')'));
+…
+```
+
+### [WIN-02] Expansion système
+
+Expansion des variables d’environnement avec l’environnement du processus.
+
+`crates/mute-win/src/paths.rs` ligne 26
+
+```rust
+pub fn expand(input: &str) -> Option<String> {
+    expand_with(input, |name| std::env::var(name).ok())
+}
+```
+
+### [WIN-03] Dossier de données
+
+Dossier de données de l’application : %LOCALAPPDATA%\Black-Lab\MUTE sous Windows, ~/.local/share/black-lab/mute ailleurs. Il contient le journal d’annulation.
+
+`crates/mute-win/src/paths.rs` ligne 31
+
+```rust
+#[cfg(windows)]
+pub fn data_dir() -> Option<PathBuf> {
+    std::env::var_os("LOCALAPPDATA").map(|base| PathBuf::from(base).join("Black-Lab").join("MUTE"))
+}
+```
+
+### [WIN-04] Garde-fou de racine
+
+Refuse tout nettoyage dont le dossier est trop proche de la racine du disque (moins de trois composants), en plus de la validation du catalogue.
+
+`crates/mute-win/src/clean.rs` ligne 14
+
+```rust
+pub fn check_root(root: PathBuf) -> Result<PathBuf, BackendError> {
+    if root.components().count() < 3 {
+        return Err(BackendError(format!(
+            "dossier trop proche de la racine, nettoyage refusé : {}",
+            root.display()
+        )));
+    }
+    Ok(root)
+}
+```
+
+### [WIN-05] Taille d’une arborescence
+
+Taille cumulée des fichiers d’une arborescence, sans suivre les liens symboliques ni les jonctions.
+
+`crates/mute-win/src/clean.rs` ligne 25
+
+```rust
+pub fn tree_size(path: &Path) -> u64 {
+    let mut total = 0u64;
+    let mut stack = vec![path.to_path_buf()];
+    while let Some(current) = stack.pop() {
+        let Ok(meta) = fs::symlink_metadata(&current) else {
+            continue;
+        };
+        if meta.is_dir() && !meta.file_type().is_symlink() {
+            if let Ok(entries) = fs::read_dir(&current) {
+                stack.extend(entries.flatten().map(|entry| entry.path()));
+            }
+        } else if meta.is_file() {
+…
+```
+
+### [WIN-06] Vidage d’un dossier
+
+Supprime le contenu d’un dossier sans toucher au dossier lui-même ni suivre les liens ; les fichiers verrouillés sont ignorés et seule la taille réellement libérée est comptée.
+
+`crates/mute-win/src/clean.rs` ligne 44
+
+```rust
+pub fn clear(root: &Path) -> Result<u64, BackendError> {
+    let entries = match fs::read_dir(root) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(0),
+        Err(e) => {
+            return Err(BackendError(format!(
+                "lecture de {} impossible : {e}",
+                root.display()
+            )));
+        }
+    };
+    let mut freed = 0u64;
+…
+```
+
+### [WIN-07] Mesure d’un nettoyage
+
+Mesure l’espace récupérable pour un chemin du catalogue après expansion des variables.
+
+`crates/mute-win/src/clean.rs` ligne 80
+
+```rust
+pub fn measure_pattern(pattern: &str) -> Result<u64, BackendError> {
+    Ok(tree_size(&resolve(pattern)?))
+}
+```
+
+### [WIN-08] Nettoyage d’un chemin
+
+Vide le dossier désigné par un chemin du catalogue après expansion et garde-fou.
+
+`crates/mute-win/src/clean.rs` ligne 85
+
+```rust
+pub fn clear_pattern(pattern: &str) -> Result<u64, BackendError> {
+    clear(&resolve(pattern)?)
+}
+```
+
+### [WIN-09] Nom de famille d’un paquet
+
+Déduit le nom de famille d’une application (nom_éditeur) de son nom complet, utilisé pour retirer l’application des futurs comptes.
+
+`crates/mute-win/src/convert.rs` ligne 3
+
+```rust
+pub fn family_name(full_name: &str) -> Option<String> {
+    let parts: Vec<&str> = full_name.split('_').collect();
+    if parts.len() != 5 || parts[0].is_empty() || parts[4].is_empty() {
+        return None;
+    }
+    Some(format!("{}_{}", parts[0], parts[4]))
+}
+```
+
+### [WIN-10] Libellé d’édition
+
+Compose le libellé de l’édition (Windows 11 Pro, Famille…) à partir de EditionID et du numéro de build ; la build 22000 et au-delà est Windows 11.
+
+`crates/mute-win/src/convert.rs` ligne 12
+
+```rust
+pub fn edition_label(edition_id: &str, build: u32) -> String {
+    let system = if build >= 22000 {
+        "Windows 11"
+    } else {
+        "Windows 10"
+    };
+    let edition = match edition_id {
+        "Core" | "CoreN" | "CoreSingleLanguage" | "CoreCountrySpecific" => "Famille",
+        "Professional" | "ProfessionalN" => "Pro",
+        "ProfessionalWorkstation" | "ProfessionalWorkstationN" => "Pro pour stations de travail",
+        "ProfessionalEducation" | "ProfessionalEducationN" => "Pro Éducation",
+        "Enterprise" | "EnterpriseN" | "EnterpriseS" => "Entreprise",
+…
+```
+
+### [WIN-11] Démarrage de service lu
+
+Convertit la valeur brute de démarrage d’un service (2, 3, 4) en mode automatique, manuel ou désactivé.
+
+`crates/mute-win/src/convert.rs` ligne 32
+
+```rust
+pub fn start_from_raw(raw: u32) -> Option<ServiceStart> {
+    match raw {
+        2 => Some(ServiceStart::Automatic),
+        3 => Some(ServiceStart::Manual),
+        4 => Some(ServiceStart::Disabled),
+        _ => None,
+    }
+}
+```
+
+### [WIN-12] Démarrage de service écrit
+
+Convertit un mode de démarrage en valeur brute pour le gestionnaire de services.
+
+`crates/mute-win/src/convert.rs` ligne 42
+
+```rust
+pub fn start_to_raw(start: ServiceStart) -> u32 {
+    match start {
+        ServiceStart::Automatic => 2,
+        ServiceStart::Manual => 3,
+        ServiceStart::Disabled => 4,
+    }
+}
+```
+
+### [WIN-13] Résultat de processus
+
+Code de sortie et texte d’un programme externe lancé par l’application.
+
+`crates/mute-win/src/process.rs` ligne 5
+
+```rust
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Finished {
+    pub code: i32,
+    pub output: String,
+}
+```
+
+### [WIN-14] Lancement sans fenêtre
+
+Lance un programme externe (dism.exe, désinstalleur) sans fenêtre, sans shell ni interpréteur de scripts, avec des arguments séparés.
+
+`crates/mute-win/src/process.rs` ligne 12
+
+```rust
+pub fn run_hidden(program: &str, args: &[String]) -> Result<Finished, BackendError> {
+    let mut command = Command::new(program);
+    command.args(args).stdin(Stdio::null());
+    hide_window(&mut command);
+    let output = command
+        .output()
+        .map_err(|e| BackendError(format!("lancement de {program} impossible : {e}")))?;
+    let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
+    text.push_str(&String::from_utf8_lossy(&output.stderr));
+    Ok(Finished {
+        code: output.status.code().unwrap_or(-1),
+        output: text,
+…
+```
+
+### [WIN-15] Statut DISM
+
+Issue d’une commande DISM : terminée (avec ou sans redémarrage), fonctionnalité inconnue ou échec avec son code.
+
+`crates/mute-win/src/dism.rs` ligne 6
+
+```rust
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DismStatus {
+    Done { restart: bool },
+    UnknownFeature,
+    Failed(u32),
+}
+```
+
+### [WIN-16] Code de sortie DISM
+
+Classe le code de sortie de DISM : 0 réussi, 3010 redémarrage requis, 0x800F080C fonctionnalité inconnue.
+
+`crates/mute-win/src/dism.rs` ligne 14
+
+```rust
+pub fn classify_exit(code: i32) -> DismStatus {
+    match code as u32 {
+        0 => DismStatus::Done { restart: false },
+        3010 => DismStatus::Done { restart: true },
+        0x800f_080c => DismStatus::UnknownFeature,
+        other => DismStatus::Failed(other),
+    }
+}
+```
+
+### [WIN-17] État d’une fonctionnalité
+
+Lit la ligne State de la sortie DISM (forcée en anglais avec /English) : activée ou désactivée, en comptant les états en attente.
+
+`crates/mute-win/src/dism.rs` ligne 24
+
+```rust
+pub fn parse_feature_state(output: &str) -> Option<bool> {
+    output.lines().find_map(|line| {
+        let (key, value) = line.split_once(':')?;
+        if !key.trim().eq_ignore_ascii_case("state") {
+            return None;
+        }
+        match value.trim().to_ascii_lowercase().as_str() {
+            "enabled" | "enable pending" => Some(true),
+            "disabled" | "disable pending" | "disabled with payload removed" => Some(false),
+            _ => None,
+        }
+    })
+…
+```
+
+### [WIN-18] Nom de fonctionnalité valide
+
+Valide le nom d’une fonctionnalité : lettres, chiffres, tiret, tiret bas et point, 128 caractères au plus.
+
+`crates/mute-win/src/dism.rs` ligne 39
+
+```rust
+pub fn valid_feature_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 128
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+}
+```
+
+### [WIN-19] Lecture d’une fonctionnalité
+
+État d’une fonctionnalité facultative via dism.exe /Get-FeatureInfo ; absent si elle n’existe pas sur ce système.
+
+`crates/mute-win/src/dism.rs` ligne 62
+
+```rust
+pub fn feature_get(name: &str) -> Result<Option<bool>, BackendError> {
+    check_name(name)?;
+    let args = vec![
+        "/Online".to_string(),
+        "/English".to_string(),
+        "/Get-FeatureInfo".to_string(),
+        format!("/FeatureName:{name}"),
+    ];
+    let finished = run_hidden(&dism_path(), &args)?;
+    match classify_exit(finished.code) {
+        DismStatus::UnknownFeature => Ok(None),
+        DismStatus::Failed(code) => Err(BackendError(format!(
+…
+```
+
+### [WIN-20] Écriture d’une fonctionnalité
+
+Active ou désactive une fonctionnalité via dism.exe, sans redémarrage forcé.
+
+`crates/mute-win/src/dism.rs` ligne 83
+
+```rust
+pub fn feature_set(name: &str, enabled: bool) -> Result<(), BackendError> {
+    check_name(name)?;
+    let verb = if enabled {
+        "/Enable-Feature"
+    } else {
+        "/Disable-Feature"
+    };
+    let args = vec![
+        "/Online".to_string(),
+        "/English".to_string(),
+        verb.to_string(),
+        format!("/FeatureName:{name}"),
+…
+```
+
+### [WIN-21] Désinstalleur trouvé
+
+Premier programme de désinstallation existant parmi les candidats du catalogue, après expansion des variables.
+
+`crates/mute-win/src/uninstall.rs` ligne 6
+
+```rust
+pub fn find_installer(candidates: &[String]) -> Option<String> {
+    candidates
+        .iter()
+        .filter_map(|candidate| paths::expand(candidate))
+        .find(|path| std::path::Path::new(path).is_file())
+}
+```
+
+### [WIN-22] Découpage des arguments
+
+Découpe la chaîne d’arguments d’un désinstalleur en arguments séparés.
+
+`crates/mute-win/src/uninstall.rs` ligne 14
+
+```rust
+pub fn split_args(args: &str) -> Vec<String> {
+    args.split_whitespace().map(str::to_string).collect()
+}
+```
+
+### [WIN-23] Lancement du désinstalleur
+
+Lance le désinstalleur et attend sa fin ; un code non nul est une erreur.
+
+`crates/mute-win/src/uninstall.rs` ligne 19
+
+```rust
+pub fn run_installer(program: &str, args: &str) -> Result<(), BackendError> {
+    let finished = run_hidden(program, &split_args(args))?;
+    if finished.code == 0 {
+        Ok(())
+    } else {
+        Err(BackendError(format!(
+            "le programme de désinstallation a renvoyé le code {}",
+            finished.code
+        )))
+    }
+}
+```
+
+### [WIN-24] Choix du backend
+
+Choisit l’accès réel à Windows ou la simulation ; hors Windows, toujours la simulation.
+
+`crates/mute-win/src/select.rs` ligne 3
+
+```rust
+#[cfg(windows)]
+pub fn default_backend(simulation: bool) -> Box<dyn Backend + Send> {
+    if simulation {
+        Box::new(SimulationBackend::fresh_windows11())
+    } else {
+        Box::new(crate::windows_backend::WindowsBackend::new())
+    }
+}
+```
+
+### [WIN-25] Rattachement à la console
+
+Rattache le processus à la console du processus parent pour que le mode silencieux puisse écrire dans un terminal, bien que l’application soit une application fenêtrée.
+
+`crates/mute-win/src/console.rs` ligne 5
+
+```rust
+pub fn attach_parent() -> Option<File> {
+    unsafe { AttachConsole(ATTACH_PARENT_PROCESS) }.ok()?;
+    OpenOptions::new().write(true).open("CONOUT$").ok()
+}
+```
+
+### [WIN-26] Backend Windows
+
+Backend natif : registre (winreg), services (gestionnaire de services), applications (API WinRT PackageManager), fonctionnalités (dism.exe), point de restauration (SRSetRestorePointW), nettoyage de fichiers. Les blocs unsafe sont limités aux appels Win32 dont les pointeurs et tailles sont locaux.
+
+`crates/mute-win/src/windows_backend.rs` ligne 37
+
+```rust
+pub struct WindowsBackend {
+    context: Context,
+    packages: RefCell<Option<Vec<(String, String)>>>,
+}
+```
+
+### [WIN-27] Erreur WinRT/Win32
+
+Convertit une erreur de l’API Windows en erreur de backend avec son contexte.
+
+`crates/mute-win/src/windows_backend.rs` ligne 89
+
+```rust
+fn win_error(action: &'static str) -> impl Fn(windows::core::Error) -> BackendError {
+    move |e| BackendError(format!("{action} : {e}"))
+}
+```
+
+### [WIN-28] Erreur d’entrée-sortie
+
+Convertit une erreur d’entrée-sortie en erreur de backend avec le chemin concerné.
+
+`crates/mute-win/src/windows_backend.rs` ligne 94
+
+```rust
+fn io_error(action: &str, path: &str, e: &io::Error) -> BackendError {
+    BackendError(format!("{action} {path} : {e}"))
+}
+```
+
+### [WIN-29] Droits administrateur
+
+Teste si le processus est élevé en lisant l’élévation du jeton du processus.
+
+`crates/mute-win/src/windows_backend.rs` ligne 105
+
+```rust
+fn is_elevated() -> bool {
+    unsafe {
+        let mut token = HANDLE::default();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token).is_err() {
+            return false;
+        }
+        let mut elevation = TOKEN_ELEVATION { TokenIsElevated: 0 };
+        let mut returned = 0u32;
+        let read = GetTokenInformation(
+            token,
+            TokenElevation,
+            Some((&mut elevation as *mut TOKEN_ELEVATION).cast::<c_void>()),
+…
+```
+
+### [WIN-30] Poste joint à un domaine
+
+Teste si le poste est joint à un domaine Active Directory (NetGetJoinInformation).
+
+`crates/mute-win/src/windows_backend.rs` ligne 127
+
+```rust
+fn is_domain_joined() -> bool {
+    unsafe {
+        let mut name = PWSTR::null();
+        let mut status = NETSETUP_JOIN_STATUS(0);
+        if NetGetJoinInformation(PCWSTR::null(), &mut name, &mut status) != 0 {
+            return false;
+        }
+        if !name.is_null() {
+            NetApiBufferFree(Some(name.0.cast_const().cast::<c_void>()));
+        }
+        status.0 == NetSetupDomainName.0
+    }
+…
+```
+
+### [WIN-31] Édition lue
+
+Lit l’édition et le numéro de build de Windows dans le registre pour composer le libellé affiché.
+
+`crates/mute-win/src/windows_backend.rs` ligne 142
+
+```rust
+fn read_edition() -> String {
+    let key = RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey_with_flags(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", KEY_READ);
+    match key {
+        Ok(key) => {
+            let id: String = key.get_value("EditionID").unwrap_or_default();
+            let build: String = key.get_value("CurrentBuildNumber").unwrap_or_default();
+            convert::edition_label(&id, build.trim().parse().unwrap_or(0))
+        }
+        Err(_) => convert::edition_label("", 0),
+    }
+}
+```
+
+### [WIN-32] Poignée de service
+
+Poignée du gestionnaire de services refermée automatiquement à la sortie de portée.
+
+`crates/mute-win/src/windows_backend.rs` ligne 163
+
+```rust
+struct ScHandle(SC_HANDLE);
+```
+
+### [WIN-33] Dossier de données hors Windows
+
+Dossier de données sur les autres systèmes (essais sous Linux) : $XDG_DATA_HOME ou ~/.local/share, puis black-lab/mute.
+
+`crates/mute-win/src/paths.rs` ligne 37
+
+```rust
+#[cfg(not(windows))]
+pub fn data_dir() -> Option<PathBuf> {
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local").join("share"))
+        })?;
+    Some(base.join("black-lab").join("mute"))
+}
+```
+
+### [WIN-34] Choix du backend hors Windows
+
+Hors Windows, l’application n’a aucun accès réel au système : elle utilise toujours la simulation.
+
+`crates/mute-win/src/select.rs` ligne 13
+
+```rust
+#[cfg(not(windows))]
+pub fn default_backend(_simulation: bool) -> Box<dyn Backend + Send> {
+    Box::new(SimulationBackend::fresh_windows11())
+}
 ```
 
 

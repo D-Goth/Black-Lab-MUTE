@@ -1,32 +1,36 @@
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex};
 
 use mute_core::{
-    AppInfo, AppService, Catalog, CatalogError, EngineError, Mode, Profile, Report,
-    SimulationBackend, TweakStatus,
+    AppInfo, AppService, Backend, Catalog, CatalogError, EngineError, JournalStore, Mode, Profile,
+    Report, TweakStatus,
 };
 use serde::{Serialize, Serializer};
 use tauri::State;
 use thiserror::Error;
 
-type Service = AppService<SimulationBackend>;
+type Service = AppService<Box<dyn Backend + Send>>;
 
 // [APP-02]
 pub struct AppState {
-    service: Mutex<Service>,
+    service: Arc<Mutex<Service>>,
 }
 
 impl AppState {
-    pub fn new() -> Result<Self, CatalogError> {
+    pub fn new(simulation: bool) -> Result<Self, CatalogError> {
+        let mut service =
+            AppService::new(Catalog::builtin()?, mute_win::default_backend(simulation));
+        if !simulation {
+            if let Some(dir) = mute_win::paths::data_dir() {
+                service = service.with_store(JournalStore::new(dir.join("journal.json")));
+            }
+        }
         Ok(Self {
-            service: Mutex::new(AppService::new(
-                Catalog::builtin()?,
-                SimulationBackend::fresh_windows11(),
-            )),
+            service: Arc::new(Mutex::new(service)),
         })
     }
 
-    fn service(&self) -> Result<MutexGuard<'_, Service>, CmdError> {
-        self.service.lock().map_err(|_| CmdError::Lock)
+    fn handle(&self) -> Arc<Mutex<Service>> {
+        Arc::clone(&self.service)
     }
 }
 
@@ -37,6 +41,8 @@ pub enum CmdError {
     Engine(#[from] EngineError),
     #[error("état interne indisponible")]
     Lock,
+    #[error("tâche interrompue")]
+    Task,
 }
 
 impl Serialize for CmdError {
@@ -83,33 +89,48 @@ fn state_of(service: &Service) -> StateDto {
 
 // [APP-07]
 #[tauri::command]
-pub fn get_state(state: State<'_, AppState>) -> Result<StateDto, CmdError> {
-    let service = state.service()?;
-    Ok(state_of(&service))
+pub async fn get_state(state: State<'_, AppState>) -> Result<StateDto, CmdError> {
+    let service = state.handle();
+    tauri::async_runtime::spawn_blocking(move || {
+        let guard = service.lock().map_err(|_| CmdError::Lock)?;
+        Ok(state_of(&guard))
+    })
+    .await
+    .map_err(|_| CmdError::Task)?
 }
 
 // [APP-08]
 #[tauri::command]
-pub fn run_tweaks(
+pub async fn run_tweaks(
     state: State<'_, AppState>,
     ids: Vec<String>,
     mode: Mode,
 ) -> Result<RunDto, CmdError> {
-    let mut service = state.service()?;
-    let report = service.run(&ids, mode)?;
-    Ok(RunDto {
-        report,
-        state: state_of(&service),
+    let service = state.handle();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut guard = service.lock().map_err(|_| CmdError::Lock)?;
+        let report = guard.run(&ids, mode)?;
+        Ok(RunDto {
+            report,
+            state: state_of(&guard),
+        })
     })
+    .await
+    .map_err(|_| CmdError::Task)?
 }
 
 // [APP-09]
 #[tauri::command]
-pub fn revert_changes(state: State<'_, AppState>) -> Result<RunDto, CmdError> {
-    let mut service = state.service()?;
-    let report = service.revert();
-    Ok(RunDto {
-        report,
-        state: state_of(&service),
+pub async fn revert_changes(state: State<'_, AppState>) -> Result<RunDto, CmdError> {
+    let service = state.handle();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut guard = service.lock().map_err(|_| CmdError::Lock)?;
+        let report = guard.revert()?;
+        Ok(RunDto {
+            report,
+            state: state_of(&guard),
+        })
     })
+    .await
+    .map_err(|_| CmdError::Task)?
 }
