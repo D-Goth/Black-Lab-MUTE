@@ -827,7 +827,7 @@ pub struct AppState {
 
 Erreurs renvoyées à l’interface : moteur ou verrou indisponible.
 
-`src-tauri/src/commands.rs` ligne 36
+`src-tauri/src/commands.rs` ligne 37
 
 ```rust
 #[derive(Debug, Error)]
@@ -845,7 +845,7 @@ pub enum CmdError {
 
 Identifiants présélectionnés pour chaque profil.
 
-`src-tauri/src/commands.rs` ligne 53
+`src-tauri/src/commands.rs` ligne 54
 
 ```rust
 #[derive(Serialize)]
@@ -860,7 +860,7 @@ pub struct Defaults {
 
 Informations, statut des réglages et sélections par défaut.
 
-`src-tauri/src/commands.rs` ligne 61
+`src-tauri/src/commands.rs` ligne 62
 
 ```rust
 #[derive(Serialize)]
@@ -876,7 +876,7 @@ pub struct StateDto {
 
 Rapport d’exécution et état rafraîchi.
 
-`src-tauri/src/commands.rs` ligne 70
+`src-tauri/src/commands.rs` ligne 71
 
 ```rust
 #[derive(Serialize)]
@@ -891,7 +891,7 @@ pub struct RunDto {
 
 Renvoie l’état courant des réglages.
 
-`src-tauri/src/commands.rs` ligne 89
+`src-tauri/src/commands.rs` ligne 90
 
 ```rust
 #[tauri::command]
@@ -910,7 +910,7 @@ pub async fn get_state(state: State<'_, AppState>) -> Result<StateDto, CmdError>
 
 Prévisualise ou applique les réglages choisis.
 
-`src-tauri/src/commands.rs` ligne 101
+`src-tauri/src/commands.rs` ligne 102
 
 ```rust
 #[tauri::command]
@@ -932,7 +932,7 @@ pub async fn run_tweaks(
 
 Annule les changements du journal.
 
-`src-tauri/src/commands.rs` ligne 121
+`src-tauri/src/commands.rs` ligne 122
 
 ```rust
 #[tauri::command]
@@ -1090,14 +1090,14 @@ function renderBanner() {
   const { info } = view.data;
   const notes = [];
   if (info.backend === 'simulation') {
-    notes.push('Mode simulation : aucun réglage de ce système n’est modifié. L’accès réel à Windows arrive au prochain jalon.');
+    notes.push('Mode simulation : aucun réglage de ce système n’est modifié.');
   }
+  if (info.notice) notes.push(info.notice);
   if (!info.context.admin) notes.push('Les droits administrateur sont nécessaires pour appliquer ces réglages.');
   if (info.context.domainJoined) {
     notes.push('Ce poste est joint à un domaine : les stratégies de groupe peuvent annuler ces réglages. Voyez avec votre service informatique.');
   }
   els.banner.replaceChildren(...notes.map((text) => element('p', '', text)));
-  els.banner.hidden = notes.length === 0;
 …
 ```
 
@@ -1105,7 +1105,7 @@ function renderBanner() {
 
 Affiche le rapport d’aperçu ou d’application dans le journal.
 
-`ui/app.js` ligne 149
+`ui/app.js` ligne 150
 
 ```js
 function renderReport(report) {
@@ -1127,7 +1127,7 @@ function renderReport(report) {
 
 Lance une commande, rafraîchit la vue, ouvre la confirmation avant application.
 
-`ui/app.js` ligne 186
+`ui/app.js` ligne 187
 
 ```js
 async function execute(command, args) {
@@ -1149,7 +1149,7 @@ async function execute(command, args) {
 
 Verre fumé, options, profil, boutons et boîte de confirmation.
 
-`ui/app.js` ligne 230
+`ui/app.js` ligne 231
 
 ```js
 function setGlass(enabled) {
@@ -1162,7 +1162,7 @@ function setGlass(enabled) {
 
 Charge les préférences et l’état puis affiche la liste.
 
-`ui/app.js` ligne 254
+`ui/app.js` ligne 255
 
 ```js
 async function start() {
