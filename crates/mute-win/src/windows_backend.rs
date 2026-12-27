@@ -398,7 +398,7 @@ impl Backend for WindowsBackend {
             )));
         }
         info.dwEventType = END_SYSTEM_CHANGE;
-        info.llSequenceNumber = { status.llSequenceNumber };
+        info.llSequenceNumber = status.llSequenceNumber;
         unsafe { SRSetRestorePointW(&info, &mut status) }
             .ok()
             .map_err(win_error("fin du point de restauration"))
